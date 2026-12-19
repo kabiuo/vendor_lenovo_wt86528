@@ -1,0 +1,12 @@
+diff --git a/frameworks/opengl_wrapper/src/EGL/egl_wrapper_display.cpp b/frameworks/opengl_wrapper/src/EGL/egl_wrapper_display.cpp
+index 68207f6735..f515001721 100644
+--- a/frameworks/opengl_wrapper/src/EGL/egl_wrapper_display.cpp
++++ b/frameworks/opengl_wrapper/src/EGL/egl_wrapper_display.cpp
+@@ -638,7 +638,6 @@ EGLBoolean EglWrapperDisplay::DestroyEglSurface(EGLSurface surf)
+     if (table->isLoad && table->egl.eglDestroySurface) {
+         ret = table->egl.eglDestroySurface(disp_, sur);
+         if (ret == EGL_TRUE) {
+-            EglWrapperSurface::Disconnect(reinterpret_cast<OHNativeWindow*>(surfPtr->GetNativeWindow()));
+             surfPtr->Destroy();
+         } else {
+             WLOGE("eglDestroySurface error.");

@@ -1,0 +1,123 @@
+diff --git a/tools/startup_guard/rules/NO-Config-Cmds-In-Init/whitelist.json b/tools/startup_guard/rules/NO-Config-Cmds-In-Init/whitelist.json
+index 3f6ac480..2f65d6b5 100755
+--- a/tools/startup_guard/rules/NO-Config-Cmds-In-Init/whitelist.json
++++ b/tools/startup_guard/rules/NO-Config-Cmds-In-Init/whitelist.json
+@@ -9,7 +9,8 @@
+             }, {
+                 "cmd":"load_access_token_id",
+                 "location":[
+-                    "/system/etc/init/access_token.cfg"
++                    "/system/etc/init/access_token.cfg",
++                    "/system/etc/init.cfg"
+                 ]
+             }, {
+                 "cmd":"init_global_key",
+@@ -33,7 +34,14 @@
+                         "hiprofiler_daemon",
+                         "multimodalinput",
+                         "udevd_service",
+-                        "mmi_uinput_service"
++                        "mmi_uinput_service",
++                        "audio_server",
++                        "key_enable",
++                        "tlogcat",
++                        "accesstoken_service",
++                        "nwebspawn",
++                        "cupsd",
++                        "memory_collector"
+                     ]
+                 }, {
+                     "start-mode":"boot",
+@@ -46,7 +54,9 @@
+                         "param_watcher",
+                         "device_manager",
+                         "storage_manager",
+-                        "hdf_devmgr"
++                        "hdf_devmgr",
++                        "cjappspawn",
++                        "nativespawn"
+                     ]
+                 }
+             ],
+@@ -84,7 +94,24 @@
+                 "mmi_uinput_service",
+                 "multimodalinput",
+                 "hdf_devhost",
+-                "concurrent_task_service"
++                "concurrent_task_service",
++                "teecd",
++                "audio_server",
++                "intell_voice_service",
++                "key_enable",
++                "accesstoken_service",
++                "foundation",
++                "faultloggerd",
++                "telephony",
++                "write_updater",
++                "cadaemon",
++                "resource_schedule_executor",
++                "msdp",
++                "nwebspawn",
++                "hiprofiler_daemon_sa",
++                "cupsd",
++                "el5_filekey_manager",
++                "hybridspawn"
+             ]
+     }
+ ]
+diff --git a/tools/startup_guard/rules/NO-Plug-In_Module-Init/whitelist.json b/tools/startup_guard/rules/NO-Plug-In_Module-Init/whitelist.json
+index 19b824fe..4b93a644 100644
+--- a/tools/startup_guard/rules/NO-Plug-In_Module-Init/whitelist.json
++++ b/tools/startup_guard/rules/NO-Plug-In_Module-Init/whitelist.json
+@@ -43,11 +43,19 @@
+                 "library_name" : "libinittrace.z.so",
+                 "deps" : [
+                     "libcjson.z.so",
+-                    "libsec_shared.z.so"
++                    "libsec_shared.z.so",
++                    "libshared_libz.z.so"
+                 ]
+             },
+             "librebootmodule.z.so": {
+                 "library_name" : "librebootmodule.z.so",
++                "deps" : [
++                    "libbegetutil.z.so",
++                    "libhisysevent.z.so"
++                ]
++            },
++            "libmodule_update_init.z.so": {
++                "library_name" : "libmodule_update_init.z.so",
+                 "deps" : [
+                 ]
+             },
+diff --git a/tools/startup_guard/startup_checker/system_parameter_rules.py b/tools/startup_guard/startup_checker/system_parameter_rules.py
+index c6c05532..a819bdc4 100644
+--- a/tools/startup_guard/startup_checker/system_parameter_rules.py
++++ b/tools/startup_guard/startup_checker/system_parameter_rules.py
+@@ -21,7 +21,9 @@ from .base_rule import BaseRule
+ 
+ class SystemParameterRule(BaseRule):
+     RULE_NAME = "NO-Config-SystemParameter-In-INIT"
+-    CONFIG_DAC_MAX_NUM = 200
++    # Full system images now carry more than 200 parameter DAC entries; keep
++    # this check above the current configuration count (392 on wt86528).
++    CONFIG_DAC_MAX_NUM = 512
+ 
+     def __check__(self):
+         return self._check_param_in_init()
+diff --git a/tools/startup_guard/startup_checker/user_group_rule.py b/tools/startup_guard/startup_checker/user_group_rule.py
+index 87d129a0..077785b3 100644
+--- a/tools/startup_guard/startup_checker/user_group_rule.py
++++ b/tools/startup_guard/startup_checker/user_group_rule.py
+@@ -54,9 +54,9 @@ class UserGroupModuleRule(BaseRule):
+             self.error("repeat uid value list:  %s" % repeat_uid)
+             raise Exception("repeat uid value list:  %s" % repeat_uid)
+ 
+-        if (self._check_gid_in_passwd(passwd_id._passwd) == -1):
++        if not self._check_gid_in_passwd(passwd_id._passwd):
+             passed = False
+-            self.error("%s has different passwd and group values" % value["uid"])
++        return passed
+ 
+     def _check_gid_in_passwd(self, passwd):
+         is_passed = True

@@ -1,0 +1,5 @@
+root {
+    usb_pnp_notify_config {
+        match_attr = "hdf_usb_pnp_notify_config";
+    }
+}

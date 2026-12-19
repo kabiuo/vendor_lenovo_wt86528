@@ -1,0 +1,62 @@
+diff -ruN a/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts
+--- a/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts	2026-12-19 11:44:15.701403114 +0800
++++ b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts	2026-12-19 11:44:22.505618910 +0800
+@@ -4,6 +4,8 @@
+ 
+ #include "msm8916-wingtech-wt865x8.dtsi"
+ 
++#include <dt-bindings/input/input.h>
++
+ / {
+ 	model = "Lenovo A6010 (Wingtech WT86528)";
+ 	compatible = "wingtech,wt86528", "qcom,msm8916";
+@@ -315,3 +317,49 @@
+ 		};
+ 	};
+ };
++
++/*
++ * Use the mainline edt-ft5x06 evdev driver for the EDT FT5336 touchscreen;
++ * OpenHarmony multimodalinput consumes its /dev/input event node.
++ *
++ * The three capacitive keys below the 720x1280 display are reported by the
++ * touch controller as touch points below the display area (y > 1280). Map
++ * the three columns to Menu (left), Home (center) and Back (right).
++ * KEY_HOMEPAGE (172) is mapped to OpenHarmony KEYCODE_HOME.
++ */
++&blsp_i2c5 {
++	touchscreen@38 {
++		status = "okay";
++		linux,keycodes = <KEY_MENU KEY_HOMEPAGE KEY_BACK>;
++	};
++};
++
++/*
++ * PM8916 linear battery charger + voltage-mode BMS. OpenHarmony's battery
++ * HDI reads /sys/class/power_supply/battery and needs the supply link so the
++ * BMS can report charging state.
++ */
++&pm8916_bms {
++	power-supplies = <&pm8916_charger>;
++	io-channels = <&pm8916_vadc VADC_VBAT_SNS>;
++	io-channel-names = "vbat";
++};
++
++&pm8916_charger {
++	qcom,fast-charge-safe-current = <900000>;
++	qcom,fast-charge-safe-voltage = <4350000>;
++
++	monitored-battery = <&battery>;
++
++	status = "okay";
++};
++
++/*
++ * wcn36xx leaves the netdev address all-zero unless the board provides one,
++ * which makes nl80211 fail to bring wlan0 up with -EADDRNOTAVAIL. Give the
++ * interface a locally administered address so OpenHarmony's wpa_supplicant
++ * can initialise it.
++ */
++&wcnss_wifi {
++	local-mac-address = [02 11 22 33 44 55];
++};

@@ -1,0 +1,15 @@
+diff --git a/init/device_usage_statistics_service.cfg b/init/device_usage_statistics_service.cfg
+index 11cd78c..249211a 100644
+--- a/init/device_usage_statistics_service.cfg
++++ b/init/device_usage_statistics_service.cfg
+@@ -4,7 +4,8 @@
+         }
+     ],
+     "services" : [{
+-            "name" : "device_usage_stats_service"
++            "name" : "device_usage_stats_service",
++            "secon" : "u:r:device_usage_stats_service:s0"
+         }
+     ]
+ }
+\ No newline at end of file

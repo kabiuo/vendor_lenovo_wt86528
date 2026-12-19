@@ -1,0 +1,124 @@
+{
+    "hdf_audio_codec_primary_dev0": [
+        {
+            "deep-buffer-playback": [
+                {
+                    "Speaker": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 1
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 0
+                        }
+                    ],
+                    "Headphones": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 0
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 1
+                        }
+                    ],
+                    "MIC": [
+                        {
+                            "name": "AMIC1 Switch",
+                            "value": 1
+                        }
+                    ]
+                }
+            ],
+            "low-latency-playback": [
+                {
+                    "Speaker": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 1
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 0
+                        }
+                    ],
+                    "Headphones": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 0
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 1
+                        }
+                    ]
+                }
+            ],
+            "low-latency-communication": [
+                {
+                    "Speaker": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 1
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 0
+                        }
+                    ],
+                    "Headphones": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 0
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 1
+                        }
+                    ]
+                }
+            ],
+            "voice-call": [
+                {
+                    "Speaker": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 1
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 0
+                        }
+                    ],
+                    "Headphones": [
+                        {
+                            "name": "Speaker Switch",
+                            "value": 0
+                        },
+                        {
+                            "name": "Headphones Switch",
+                            "value": 1
+                        }
+                    ],
+                    "MIC": [
+                        {
+                            "name": "AMIC1 Switch",
+                            "value": 1
+                        }
+                    ]
+                }
+            ],
+            "normal-capture": [
+                {
+                    "MIC": [
+                        {
+                            "name": "AMIC1 Switch",
+                            "value": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

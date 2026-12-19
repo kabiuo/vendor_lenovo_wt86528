@@ -1,0 +1,21 @@
+{
+    "parts": {
+        "product_wt86528": {
+            "module_list": [
+                "//vendor/lenovo/wt86528/default_app_config:default_app_config",
+                "//vendor/lenovo/wt86528/image_conf:custom_image_conf",
+                "//vendor/lenovo/wt86528/etc:product_etc_conf",
+                "//vendor/lenovo/wt86528/resourceschedule:resourceschedule",
+                "//vendor/lenovo/wt86528/hals/audio:hdf_audio_config",
+                "//vendor/lenovo/wt86528/hals/codec/:hdf_codec_config",
+                "//vendor/lenovo/wt86528/hdf_config/uhdf:hdf_config",
+                "//vendor/lenovo/wt86528/bluetooth:libbt_vendor",
+                "//vendor/lenovo/wt86528/preinstall-config:preinstall-config",
+                "//vendor/lenovo/wt86528/firmware:firmware_config",
+                "//vendor/lenovo/wt86528/window_config:window_config",
+                "//vendor/lenovo/wt86528/prebuilts:product_prebuilts"
+            ]
+        }
+    },
+    "subsystem": "product_wt86528"
+}

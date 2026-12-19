@@ -1,0 +1,48 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("install_list_config") {
+  source = "./install_list.json"
+  relative_install_dir = "app"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("uninstall_list_config") {
+  source = "./uninstall_list.json"
+  relative_install_dir = "app"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("install_list_capability_config") {
+  source = "./install_list_capability.json"
+  relative_install_dir = "app"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("install_list_permissions_config") {
+  source = "./install_list_permissions.json"
+  relative_install_dir = "app"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+# Preinstalled Oniro App Store. The package is already signed with the
+# OpenHarmony release certificate and an os_integration profile.
+ohos_prebuilt_etc("oniro_appstore") {
+  source = "./org.oniroproject.oniro_appstore-1.5.0.hap"
+  module_install_dir = "app/org.oniroproject.oniro_appstore"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+group("preinstall-config") {
+  deps = [
+    ":install_list_capability_config",
+    ":install_list_config",
+    ":install_list_permissions_config",
+    ":oniro_appstore",
+    ":uninstall_list_config",
+  ]
+}

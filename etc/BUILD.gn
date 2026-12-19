@@ -1,0 +1,83 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/ohos.gni")
+
+# The stock GPT has no sys_prod/chip_prod partitions, so install the product
+# parameters on the vendor (reused `cache`) partition where init already looks
+# for /vendor/etc/param.
+ohos_prebuilt_etc("para_for_product") {
+  source = "./param/product_wt86528.para"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "param"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("para_for_hardware") {
+  source = "./param/hardware_wt86528.para"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "param"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("ueventd_config") {
+  source = "./ueventd.config"
+  relative_install_dir = ""
+  install_images = [ chipset_base_dir ]
+  part_name = "product_wt86528"
+}
+
+# Use the picture-sequence boot animation (OpenHarmony logo frames). The
+# default 1080x1080 H.264 bootvideo is decoded as NV12 and composed through
+# the CPU YUV fallback on this platform, which is slow (about 4 fps); the
+# original 800x800 JPEG sequence also decodes/uploads too much data per frame
+# and drops below 30 fps under boot-time CPU load. Ship pre-scaled 360x360
+# JPEG frames instead; bootanimation samples them linearly on the GPU, so the
+# animation plays at a steady 30 fps (~5 s) during boot.
+ohos_prebuilt_etc("bootanimation_pics") {
+  source = "./graphic/bootpic.zip"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "graphic"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("bootanimation_custom_config") {
+  source = "./bootanimation_custom_config.json"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "bootanimation"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+# Map the bottom-left capacitive Menu key (Linux KEY_MENU=139, reported by the
+# edt-ft5x06 key input device) to OpenHarmony's KEYCODE_FUNCTION (2078), which
+# the launcher registers as the "recent tasks" physical key.
+ohos_prebuilt_etc("keymap_default") {
+  source = "./keymap/default_keymap.pro"
+  install_images = [ chipset_base_dir ]
+  relative_install_dir = "keymap"
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}
+
+group("product_etc_conf") {
+  deps = [
+    ":bootanimation_custom_config",
+    ":bootanimation_pics",
+    ":keymap_default",
+    ":para_for_hardware",
+    ":para_for_product",
+    ":ueventd_config",
+  ]
+}

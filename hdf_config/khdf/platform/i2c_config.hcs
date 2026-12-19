@@ -1,0 +1,31 @@
+root {
+    platform {
+        i2c_config {
+            match_attr = "linux_i2c_adapter";
+
+            template i2c_controller {
+                bus = 0;
+            }
+
+            /* MSM8916 BLSP I2C controllers. */
+            controller_0x78b5000 :: i2c_controller {
+                bus = 1;
+            }
+            controller_0x78b6000 :: i2c_controller {
+                bus = 2;
+            }
+            controller_0x78b7000 :: i2c_controller {
+                bus = 3;
+            }
+            controller_0x78b8000 :: i2c_controller {
+                bus = 4;
+            }
+            controller_0x78b9000 :: i2c_controller {
+                bus = 5;
+            }
+            controller_0x78ba000 :: i2c_controller {
+                bus = 6;
+            }
+        }
+    }
+}

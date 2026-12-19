@@ -1,0 +1,32 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+const.product.brand=Lenovo
+const.product.model=K31-T3
+const.build.product=wt86528
+const.product.devicetype=phone
+const.product.software.version=OpenHarmony-7.0.2
+const.ohos.apiversion=23
+rosen.client_composition.enabled=1
+const.security.developermode.state=true
+const.sys.radio.vendorlib.path=/vendor/lib/libril_vendor.z.so
+const.telephony.ril.attty.path=/dev/wwan0at0
+# MSM8916 Cortex-A53 does not implement ARMv8 SHA2 extensions; use OpenSSL
+# for HAP integrity verification instead of the OpenHiTLS multi-buffer path.
+ohos.appverify.hitls.off=true
+# Keep the panel backlight above its usable minimum (brightness range 0-255).
+const.display.brightness.min=50
+# Disable the 5-second boot chime so media/audio service initialization and
+# playback do not compete with the bootanimation render thread; without this
+# the 150-frame logo sequence cannot hold a steady 30 fps during boot.
+persist.graphic.bootsound.enabled=0

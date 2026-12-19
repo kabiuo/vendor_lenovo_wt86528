@@ -1,0 +1,20 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+import("//build/ohos.gni")
+
+ohos_shared_library("libbt_vendor") {
+  output_name = "libbt_vendor"
+  sources = [ "bt_vendor_wt86528.c" ]
+
+  cflags = [
+    "-Wall",
+    "-Wextra",
+    "-Wno-unused-parameter",
+  ]
+
+  install_enable = true
+  install_images = [ chipset_base_dir ]
+
+  part_name = "product_wt86528"
+  subsystem_name = "product_wt86528"
+}

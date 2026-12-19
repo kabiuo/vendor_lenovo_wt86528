@@ -1,0 +1,25 @@
+diff --git a/services/etc/group b/services/etc/group
+index ee9ddab8..bd1f66ec 100644
+--- a/services/etc/group
++++ b/services/etc/group
+@@ -105,6 +105,7 @@ dms:x:5522:
+ foundation:x:5523:
+ subfoundation:x:6061:
+ quickfixserver:x:5524:
++quickfix:x:6701:
+ cast_engine_service:x:5526:
+ powermgr:x:5528:
+ sharing_service:x:5529:
+diff --git a/services/etc/passwd b/services/etc/passwd
+index 67ec1178..83877b95 100644
+--- a/services/etc/passwd
++++ b/services/etc/passwd
+@@ -112,7 +112,7 @@ sensor:x:6688:6688:::/bin/false
+ input:x:6696:6696:::/bin/false
+ msdp:x:6699:6699:::/bin/false
+ av_session:x:6700:6700:::/bin/false
+-quickfix:x:6701:6666:::/bin/false
++quickfix:x:6701:6701:::/bin/false
+ misc:x:9998:9998:::/bin/false
+ app:x:10000:10000:::/bin/false
+ useriam:x:1088:1088:::/bin/false

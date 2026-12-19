@@ -1,0 +1,808 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+import("//build/ohos.gni")
+
+group("firmware_config") {
+  deps = [
+    ":fw_mba_mbn",
+    ":fw_wcnss_b00",
+    ":fw_wcnss_b01",
+    ":fw_wcnss_b02",
+    ":fw_wcnss_b04",
+    ":fw_wcnss_b06",
+    ":fw_wcnss_b09",
+    ":fw_wcnss_b10",
+    ":fw_wcnss_b11",
+    ":fw_wcnss_mdt",
+    ":fw_wlan_prima_WCNSS_cfg_dat",
+    ":fw_wlan_prima_WCNSS_qcom_wlan_nv_bin",
+    ":fw_wlan_prima_WCNSS_wlan_dictionary_dat",
+    ":fw_qcom_a300_pm4_fw",
+    ":fw_qcom_a300_pfp_fw",
+    ":fw_modem_00",
+    ":fw_modem_01",
+    ":fw_modem_02",
+    ":fw_modem_03",
+    ":fw_modem_04",
+    ":fw_modem_05",
+    ":fw_modem_06",
+    ":fw_modem_07",
+    ":fw_modem_08",
+    ":fw_modem_09",
+    ":fw_modem_10",
+    ":fw_modem_11",
+    ":fw_modem_12",
+    ":fw_modem_13",
+    ":fw_modem_14",
+    ":fw_modem_15",
+    ":fw_modem_16",
+    ":fw_modem_17",
+    ":fw_modem_18",
+    ":fw_modem_19",
+    ":fw_modem_20",
+    ":fw_modem_21",
+    ":fw_modem_pr_00",
+    ":fw_modem_pr_01",
+    ":fw_modem_pr_02",
+    ":fw_modem_pr_03",
+    ":fw_modem_pr_04",
+    ":fw_modem_pr_05",
+    ":fw_modem_pr_06",
+    ":fw_modem_pr_07",
+    ":fw_modem_pr_08",
+    ":fw_modem_pr_09",
+    ":fw_modem_pr_10",
+    ":fw_modem_pr_11",
+    ":fw_modem_pr_12",
+    ":fw_modem_pr_13",
+    ":fw_modem_pr_14",
+    ":fw_modem_pr_15",
+    ":fw_modem_pr_16",
+    ":fw_modem_pr_17",
+    ":fw_modem_pr_18",
+    ":fw_modem_pr_19",
+    ":fw_modem_pr_20",
+    ":fw_modem_pr_21",
+    ":fw_modem_pr_22",
+    ":fw_modem_pr_23",
+    ":fw_modem_pr_24",
+    ":fw_modem_pr_25",
+    ":fw_modem_pr_26",
+    ":fw_modem_pr_27",
+    ":fw_modem_pr_28",
+    ":fw_modem_pr_29",
+    ":fw_modem_pr_30",
+    ":fw_modem_pr_31",
+    ":fw_modem_pr_32",
+    ":fw_modem_pr_33",
+    ":fw_modem_pr_34",
+    ":fw_modem_pr_35",
+    ":fw_modem_pr_36",
+    ":fw_modem_pr_37",
+    ":fw_modem_pr_38",
+    ":fw_modem_pr_39",
+    ":fw_modem_pr_40",
+    ":fw_modem_pr_41",
+    ":fw_modem_pr_42",
+    ":fw_modem_pr_43",
+    ":fw_modem_pr_44",
+    ":fw_modem_pr_45",
+    ":fw_modem_pr_46",
+    ":fw_modem_pr_47",
+    ":fw_modem_pr_48",
+    ":fw_modem_pr_49",
+    ":fw_modem_pr_50",
+    ":fw_modem_pr_51",
+    ":fw_modem_pr_52",
+    ":fw_modem_pr_53",
+    ":fw_modem_pr_54",
+    ":fw_modem_pr_55",
+    ":fw_modem_pr_56",
+    ":fw_modem_pr_57",
+    ":fw_modem_pr_58",
+    ":fw_modem_pr_59",
+    ":fw_modem_pr_60",
+    ":fw_modem_pr_61",
+    ":fw_modem_pr_62",
+  ]
+}
+
+ohos_prebuilt_etc("fw_mba_mbn") {
+  source = "mba.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b00") {
+  source = "wcnss.b00"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b01") {
+  source = "wcnss.b01"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b02") {
+  source = "wcnss.b02"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b04") {
+  source = "wcnss.b04"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b06") {
+  source = "wcnss.b06"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b09") {
+  source = "wcnss.b09"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b10") {
+  source = "wcnss.b10"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_b11") {
+  source = "wcnss.b11"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wcnss_mdt") {
+  source = "wcnss.mdt"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wlan_prima_WCNSS_cfg_dat") {
+  source = "wlan/prima/WCNSS_cfg.dat"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/wlan/prima"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wlan_prima_WCNSS_qcom_wlan_nv_bin") {
+  source = "wlan/prima/WCNSS_qcom_wlan_nv.bin"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/wlan/prima"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_wlan_prima_WCNSS_wlan_dictionary_dat") {
+  source = "wlan/prima/WCNSS_wlan_dictionary.dat"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/wlan/prima"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_qcom_a300_pm4_fw") {
+  source = "qcom/a300_pm4.fw"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/qcom"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_qcom_a300_pfp_fw") {
+  source = "qcom/a300_pfp.fw"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/qcom"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_00") {
+  source = "modem.b00"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_01") {
+  source = "modem.b01"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_02") {
+  source = "modem.b02"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_03") {
+  source = "modem.b03"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_04") {
+  source = "modem.b04"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_05") {
+  source = "modem.b05"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_06") {
+  source = "modem.b06"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_07") {
+  source = "modem.b08"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_08") {
+  source = "modem.b09"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_09") {
+  source = "modem.b12"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_10") {
+  source = "modem.b13"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_11") {
+  source = "modem.b14"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_12") {
+  source = "modem.b15"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_13") {
+  source = "modem.b16"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_14") {
+  source = "modem.b17"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_15") {
+  source = "modem.b18"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_16") {
+  source = "modem.b21"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_17") {
+  source = "modem.b22"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_18") {
+  source = "modem.b23"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_19") {
+  source = "modem.b25"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_20") {
+  source = "modem.b26"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_21") {
+  source = "modem.mdt"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_00") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/apac/airtel/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/apac/airtel/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_01") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/apac/dcm/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/apac/dcm/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_02") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/apac/kddi/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/apac/kddi/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_03") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/apac/reliance/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/apac/reliance/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_04") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/apac/sbm/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/apac/sbm/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_05") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_06") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_07") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_08") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/lab_conf/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/lab_conf"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_09") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/lab_nsio/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/dsds/lab_nsio"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_10") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_11") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_12") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/3csfb/ss/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_13") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/com_atta/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/com_atta"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_14") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_15") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_16") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_17") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/lab_conf/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/lab_conf"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_18") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/lab_nsio/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/dsds/lab_nsio"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_19") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/com_atta/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/com_atta"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_20") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_21") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_22") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/csfb/ss/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_23") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/com_atta/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/com_atta"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_24") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_25") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_26") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/dsda/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_27") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/com_atta/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/com_atta"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_28") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/comb_att/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/comb_att"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_29") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_30") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/eps_only/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cmcc/sglte/ss/eps_only"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_31") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/3g/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/3g/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_32") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/cg/dsda/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/cg/dsda/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_33") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/cg/dsds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/cg/dsds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_34") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_35") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_36") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test_eps/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test_eps"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_37") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test_no_/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/dsds/test_no_"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_38") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srlte/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_39") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srte/dsds/cta/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/srte/dsds/cta"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_40") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_41") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_42") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test_eps/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test_eps"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_43") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test_no_/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/dsda/test_no_"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_44") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/ct/svlte/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_45") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/drds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/drds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_46") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/dsda/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/dsda/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_47") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/dsds/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/dsds/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_48") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/ss/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/china/cu/csfb/ss/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_49") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/common/default/default/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/common/default/default"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_50") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/common/row/gen_3gpp/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/common/row/gen_3gpp"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_51") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/common/us_cellu/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/common/us_cellu/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_52") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/common/w_one/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/common/w_one/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_53") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/eu/ee/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/eu/ee/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_54") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/amx/non_volt/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/amx/non_volt"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_55") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/att/3g/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/att/3g"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_56") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/att/volte/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/att/volte"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_57") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/sprint/ecsfb/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/sprint/ecsfb"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_58") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/tmo/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/tmo/commerci"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_59") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/1xsrlte/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/1xsrlte"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_60") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/hvolte/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/hvolte"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_61") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/svlte/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/na/verizon/svlte"
+  part_name = "product_wt86528"
+}
+
+ohos_prebuilt_etc("fw_modem_pr_62") {
+  source = "modem_pr/mcfg/configs/mcfg_sw/generic/sa/brazil/commerci/mcfg_sw.mbn"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "firmware/modem_pr/mcfg/configs/mcfg_sw/generic/sa/brazil/commerci"
+  part_name = "product_wt86528"
+}

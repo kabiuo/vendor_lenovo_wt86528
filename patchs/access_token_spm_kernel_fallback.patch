@@ -1,0 +1,28 @@
+diff --git a/interfaces/innerkits/nativetoken/src/nativetoken.c b/interfaces/innerkits/nativetoken/src/nativetoken.c
+index 9da4b1a0b..a81bd164f 100644
+--- a/interfaces/innerkits/nativetoken/src/nativetoken.c
++++ b/interfaces/innerkits/nativetoken/src/nativetoken.c
+@@ -1212,7 +1212,8 @@ static bool IsKernelSupportSpm()
+     }
+     uint32_t version = 0;
+     int32_t ret = SpmGetVersion(&version);
+-    isSupportSpm = (ret != ENOTSUP) ? true : false;
++    /* Kernels without SPM support may return EINVAL instead of ENOTSUP. */
++    isSupportSpm = (ret == 0);
+     hasChecked = true;
+     return isSupportSpm;
+ }
+diff --git a/interfaces/innerkits/token_setproc/src/spm_setproc.c b/interfaces/innerkits/token_setproc/src/spm_setproc.c
+index ebc7989e0..ba828649e 100644
+--- a/interfaces/innerkits/token_setproc/src/spm_setproc.c
++++ b/interfaces/innerkits/token_setproc/src/spm_setproc.c
+@@ -422,7 +422,8 @@ static bool IsKernelSupportSpm()
+     }
+     uint32_t version = 0;
+     int32_t ret = SpmGetVersion(&version);
+-    isSupportSpm = (ret != ENOTSUP) ? true : false;
++    /* Kernels without SPM support may return EINVAL instead of ENOTSUP. */
++    isSupportSpm = (ret == ACCESS_TOKEN_OK);
+     hasChecked = true;
+     return isSupportSpm;
+ }

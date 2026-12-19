@@ -1,0 +1,12 @@
+diff --git a/src/egl/drivers/dri2/platform_ohos.h b/src/egl/drivers/dri2/platform_ohos.h
+--- a/src/egl/drivers/dri2/platform_ohos.h
++++ b/src/egl/drivers/dri2/platform_ohos.h
+@@ -48,7 +48,7 @@ ANativeWindow_acquire(struct ANativeWindow *window)
+ static inline void
+ ANativeWindow_release(struct ANativeWindow *window)
+ {
+-   NativeObjectReference(window);
++   NativeObjectUnreference(window);
+ }
+ 
+ static inline int32_t

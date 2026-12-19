@@ -1,0 +1,14 @@
+{
+  "device_wt86528": {
+    "name": "device_wt86528",
+    "path": "device/board/lenovo/wt86528"
+  },
+  "product_wt86528": {
+    "name": "product_wt86528",
+    "path": "vendor/lenovo/wt86528"
+  },
+  "opc_soc_products": {
+    "name": "opc_soc_products",
+    "path": "device/soc/qualcomm/msm8916"
+  }
+}

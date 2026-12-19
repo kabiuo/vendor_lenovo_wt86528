@@ -1,0 +1,21 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+import("//build/ohos.gni")
+
+# rmtfs is a statically linked ARM helper built from
+# https://github.com/linux-msm/rmtfs with storage.c pointing at the
+# MSM8916 by-name partition directory. It serves the modem's shared
+# memory filesystem (modemst1/2, fsg, ...) from /dev/qcom_rmtfs_mem1.
+ohos_prebuilt_executable("rmtfs") {
+  source = "bin/rmtfs"
+  install_images = [ chipset_base_dir ]
+  module_install_dir = "bin"
+  part_name = "product_wt86528"
+  install_enable = true
+}
+
+group("product_prebuilts") {
+  deps = [
+    ":rmtfs",
+  ]
+}

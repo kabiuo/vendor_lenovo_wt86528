@@ -1,0 +1,91 @@
+root {
+    input_config {
+        touchConfig {
+            touch0 {
+                boardConfig {
+                    match_attr = "touch_device1";
+                    inputAttr {
+                        /* 0:touch 1:key 2:keyboard 3:mouse 4:button 5:crown 6:encoder */
+                        inputType = 0;
+                        solutionX = 720;
+                        solutionY = 1280;
+                        devName = "main_touch";
+                    }
+
+                    /* EDT FT5336 on BLSP I2C5 (0x38). Reset GPIO12, IRQ GPIO13.
+                     * The regulators are enabled by the DT node; powerConfig is
+                     * intentionally a no-op so HDF only drives reset/IRQ. */
+                    busConfig {
+                        // 0:i2c 1:spi
+                        busType = 0;
+                        busNum = 5;
+                    }
+
+                    pinConfig {
+                        rstGpio = 12;
+                        intGpio = 13;
+                    }
+
+                    powerConfig {
+                        /* 0:unused 1:ldo 2:gpio 3:pmic */
+                        vccType = 0;
+                        vciType = 0;
+                    }
+
+                    featureConfig {
+                        capacitanceTest = 0;
+                        gestureMode = 0;
+                        gloverMOde = 0;
+                        coverMode = 0;
+                        chargerMode = 0;
+                        knuckleMode = 0;
+                    }
+                }
+
+                chipConfig {
+                    template touchChip {
+                        match_attr = "";
+                        chipName = "ft5x06";
+                        vendorName = "edt";
+                        chipInfo = "WT86528";
+                        /* 0:i2c 1:spi */
+                        busType = 0;
+                        deviceAddr = 0x38;
+                        /* 0:None 1:Rising 2:Failing 4:High-level 8:Low-level */
+                        irqFlag = 2;
+                        maxSpeed = 400;
+                        chipVersion = 0;
+                        powerSequence {
+                            /* [type, status, dir , delay]
+                                <type> 0:none 1:vcc-1.8v 2:vci-3.3v 3:reset 4:int
+                                <status> 0:off or low  1:on or high  2:no ops
+                                <dir> 0:input  1:output  2:no ops
+                                <delay> meanings delay xms, 20: delay 20ms
+                             *
+                             * Reset and IRQ are left alone here. The HDF GPIO
+                             * numbers below are Linux global GPIO numbers and
+                             * can shift depending on gpiochip probe order; a
+                             * wrong number would toggle an unrelated PMIC pin.
+                             * The controller keeps the state left by the
+                             * bootloader, which is enough for the first
+                             * bring-up. Set the reset steps back to
+                             * [3, 0, 1, 10, 3, 1, 1, 60] once the GPIO base
+                             * has been verified in /sys/kernel/debug/gpio.
+                             */
+                            powerOnSeq = [3, 2, 2, 0,
+                                          4, 2, 0, 50];
+                            suspendSeq = [3, 2, 2, 0];
+                            resumeSeq = [3, 2, 2, 0];
+                            powerOffSeq = [3, 2, 2, 0];
+                        }
+                    }
+
+                    chip0 :: touchChip {
+                        match_attr = "edt_ft5336_720p";
+                        chipInfo = "WT8652800";
+                    }
+                }
+            }
+        }
+    }
+}

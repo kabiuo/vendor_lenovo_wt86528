@@ -1,0 +1,173 @@
+--- a/drivers/power/supply/pm8916_bms_vm.c
++++ b/drivers/power/supply/pm8916_bms_vm.c
+@@ -15,6 +15,8 @@
+ #include <linux/timekeeping.h>
+ #include <linux/mod_devicetable.h>
+ #include <linux/iio/consumer.h>
++#include <linux/workqueue.h>
++#include <linux/container_of.h>
+ 
+ #define PM8916_PERPH_TYPE 0x04
+ #define PM8916_BMS_VM_TYPE 0x020D
+@@ -45,6 +47,17 @@
+ #define PM8916_BMS_VM_S1_SAMPLE_INTERVAL 10
+ #define PM8916_BMS_VM_S2_SAMPLE_INTERVAL 10
+ 
++/*
++ * The BMS-VM only measures battery voltage.  Using the instantaneous
++ * terminal voltage directly for capacity causes large jumps when the load or
++ * charger current changes.  Filter the voltage, convert it through the OCV
++ * table and limit the reported capacity to at most one percent per update
++ * (one percent per 30 seconds, i.e. at most 2% per minute).
++ */
++#define PM8916_BMS_VM_SOC_UPDATE_MS 30000
++#define PM8916_BMS_VM_SOC_STEP 1
++#define PM8916_BMS_VM_SOC_DEADBAND 2
++
+ struct pm8916_bms_vm_battery {
+ 	struct device *dev;
+ 	struct power_supply *battery;
+@@ -56,6 +69,9 @@
+ 	time64_t last_ocv_time;
+ 	unsigned int vbat_now;
+ 	unsigned int fake_ocv;
++	struct delayed_work soc_work;
++	unsigned int vbat_filtered;
++	int capacity;
+ };
+ 
+ static unsigned int pm8916_bms_vm_voltage(unsigned int raw)
+@@ -81,6 +97,64 @@
+ 	return 0;
+ }
+ 
++static int pm8916_bms_vm_vbat_to_capacity(struct pm8916_bms_vm_battery *bat, int vbat)
++{
++	struct power_supply_battery_info *info = bat->info;
++	s64 range;
++	int soc;
++
++	if (!info)
++		return 50;
++
++	soc = power_supply_batinfo_ocv2cap(info, vbat, 25);
++	if (soc >= 0)
++		return clamp_t(int, soc, 0, 100);
++
++	if (info->voltage_max_design_uv > info->voltage_min_design_uv) {
++		range = info->voltage_max_design_uv - info->voltage_min_design_uv;
++		soc = (int)div_s64((s64)(vbat - info->voltage_min_design_uv) * 100, range);
++		return clamp_t(int, soc, 0, 100);
++	}
++	return 50;
++}
++
++static void pm8916_bms_vm_update_capacity(struct pm8916_bms_vm_battery *bat)
++{
++	int vbat, target, capacity;
++
++	if (pm8916_bms_vm_read_vbat(bat, &vbat))
++		vbat = bat->vbat_now;
++
++	if (!bat->vbat_filtered)
++		bat->vbat_filtered = vbat;
++	else
++		bat->vbat_filtered = (bat->vbat_filtered * 3 + vbat) / 4;
++
++	target = pm8916_bms_vm_vbat_to_capacity(bat, bat->vbat_filtered);
++	capacity = READ_ONCE(bat->capacity);
++	if (target > capacity) {
++		if ((target - capacity) >= PM8916_BMS_VM_SOC_DEADBAND || target == 100)
++			capacity = min(capacity + PM8916_BMS_VM_SOC_STEP, target);
++	} else if (target < capacity) {
++		if ((capacity - target) >= PM8916_BMS_VM_SOC_DEADBAND || target == 0)
++			capacity = max(capacity - PM8916_BMS_VM_SOC_STEP, target);
++	}
++	capacity = clamp_t(int, capacity, 0, 100);
++	if (capacity != READ_ONCE(bat->capacity)) {
++		WRITE_ONCE(bat->capacity, capacity);
++		power_supply_changed(bat->battery);
++	}
++}
++
++static void pm8916_bms_vm_soc_work(struct work_struct *work)
++{
++	struct pm8916_bms_vm_battery *bat = container_of(work,
++		struct pm8916_bms_vm_battery, soc_work.work);
++
++	pm8916_bms_vm_update_capacity(bat);
++	schedule_delayed_work(&bat->soc_work, msecs_to_jiffies(PM8916_BMS_VM_SOC_UPDATE_MS));
++}
++
+ static int pm8916_bms_vm_battery_get_property(struct power_supply *psy,
+ 					      enum power_supply_property psp,
+ 					      union power_supply_propval *val)
+@@ -114,20 +188,7 @@
+ 		return 0;
+ 
+ 	case POWER_SUPPLY_PROP_CAPACITY:
+-		if (pm8916_bms_vm_read_vbat(bat, &vbat))
+-			vbat = bat->vbat_now;
+-
+-		if (info->voltage_max_design_uv > info->voltage_min_design_uv) {
+-			s64 range = info->voltage_max_design_uv -
+-				    info->voltage_min_design_uv;
+-			s64 soc = div_s64((s64)(vbat - info->voltage_min_design_uv) * 100,
+-					  range);
+-
+-			val->intval = clamp_t(int, (int)soc, 0, 100);
+-		} else {
+-			val->intval = power_supply_batinfo_ocv2cap(info, bat->fake_ocv, 25);
+-			val->intval = clamp_t(int, val->intval, 0, 100);
+-		}
++		val->intval = READ_ONCE(bat->capacity);
+ 		return 0;
+ 
+ 	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
+@@ -281,7 +342,14 @@
+ 	if (ret)
+ 		return dev_err_probe(dev, ret, "Unable to get battery info\n");
+ 
+-	pm8916_bms_vm_read_vbat(bat, &vbat);
++	if (pm8916_bms_vm_read_vbat(bat, &vbat))
++		vbat = bat->vbat_now;
++	bat->vbat_filtered = vbat;
++	if (bat->last_ocv >= bat->info->voltage_min_design_uv &&
++	    bat->last_ocv <= bat->info->voltage_max_design_uv + 100000)
++		bat->capacity = pm8916_bms_vm_vbat_to_capacity(bat, bat->last_ocv);
++	else
++		bat->capacity = pm8916_bms_vm_vbat_to_capacity(bat, vbat);
+ 
+ 	irq = platform_get_irq_byname(pdev, "fifo");
+ 	if (irq < 0)
+@@ -292,6 +360,8 @@
+ 	if (ret)
+ 		return ret;
+ 
++	INIT_DELAYED_WORK(&bat->soc_work, pm8916_bms_vm_soc_work);
++	schedule_delayed_work(&bat->soc_work, msecs_to_jiffies(PM8916_BMS_VM_SOC_UPDATE_MS));
+ 	platform_set_drvdata(pdev, bat);
+ 
+ 	return 0;
+@@ -305,6 +375,8 @@
+ 	struct pm8916_bms_vm_battery *bat = platform_get_drvdata(pdev);
+ 	int ret;
+ 
++	cancel_delayed_work_sync(&bat->soc_work);
++
+ 	/*
+ 	 * Due to a hardware quirk the FSM doesn't switch states normally.
+ 	 * Instead we unlock the debug registers and force S3 (Measure OCV/Sleep)
+@@ -349,7 +421,11 @@
+ 	if (ret)
+ 		goto error;
+ 
+-	pm8916_bms_vm_read_vbat(bat, &vbat);
++	if (pm8916_bms_vm_read_vbat(bat, &vbat) == 0 && vbat > 0)
++		bat->vbat_filtered = vbat;
++	else if (bat->last_ocv)
++		bat->vbat_filtered = bat->last_ocv;
++	schedule_delayed_work(&bat->soc_work, msecs_to_jiffies(PM8916_BMS_VM_SOC_UPDATE_MS));
+ 
+ 	return 0;
+ 

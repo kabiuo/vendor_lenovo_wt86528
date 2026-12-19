@@ -1,0 +1,22 @@
+diff --git a/BUILD.gn b/BUILD.gn
+index 3858f8df..7d63e897 100644
+--- a/BUILD.gn
++++ b/BUILD.gn
+@@ -25,12 +25,16 @@ print("host_os = ${host_os}")
+ 
+ declare_args() {
+     openhitls_enabled = true
++    # Use the portable C implementations instead of ARMv8 crypto assembly.
++    # MSM8916 (wt86528) Cortex-A53 does not provide ARMv8 crypto extensions.
++    openhitls_use_armv8_asm = false
+ }
+ 
+ openhitls_selected_platform = ""
+ 
+ if (!defined(ohos_lite)) {
+-    if (current_cpu == "arm64" && current_os == "ohos" && host_os == "linux") {
++    if (current_cpu == "arm64" && current_os == "ohos" && host_os == "linux" &&
++        openhitls_use_armv8_asm) {
+         print("openhitls selected linux-armv8")
+         openhitls_selected_platform = "linux-armv8"
+     } else if (current_cpu == "x86_64" && current_os == "ohos" && host_os == "linux") {

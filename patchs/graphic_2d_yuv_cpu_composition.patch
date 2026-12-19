@@ -1,0 +1,36 @@
+diff --git a/rosen/modules/render_service/composer/composer_service/external_depend/engine/rs_uni_render_engine.cpp b/rosen/modules/render_service/composer/composer_service/external_depend/engine/rs_uni_render_engine.cpp
+index 979754c217..e96eecd4d4 100644
+--- a/rosen/modules/render_service/composer/composer_service/external_depend/engine/rs_uni_render_engine.cpp
++++ b/rosen/modules/render_service/composer/composer_service/external_depend/engine/rs_uni_render_engine.cpp
+@@ -281,6 +281,13 @@ void RSUniRenderEngine::DrawHdiLayerWithParams(RSPaintFilterCanvas& canvas, Buff
+         params.matrix.Get(Drawing::Matrix::SCALE_Y), params.matrix.Get(Drawing::Matrix::TRANS_Y),
+         params.matrix.Get(Drawing::Matrix::PERSP_0), params.matrix.Get(Drawing::Matrix::PERSP_1),
+         params.matrix.Get(Drawing::Matrix::PERSP_2));
++    if (!params.useCPU && params.buffer != nullptr) {
++        const auto bufferFormat = params.buffer->GetFormat();
++        if (bufferFormat == GRAPHIC_PIXEL_FMT_YCRCB_420_SP || bufferFormat == GRAPHIC_PIXEL_FMT_YCBCR_420_SP) {
++            // The OHOS EGL native-buffer path in Mesa only imports RGB formats; compose YUV buffers via CPU.
++            params.useCPU = true;
++        }
++    }
+     canvas.ConcatMatrix(params.matrix);
+     if (!params.useCPU) {
+         DrawImage(canvas, params);
+diff --git a/rosen/modules/render_service/core/pipeline/render_thread/rs_render_engine.cpp b/rosen/modules/render_service/core/pipeline/render_thread/rs_render_engine.cpp
+index 0f4ffb285f..a564a7ba97 100644
+--- a/rosen/modules/render_service/core/pipeline/render_thread/rs_render_engine.cpp
++++ b/rosen/modules/render_service/core/pipeline/render_thread/rs_render_engine.cpp
+@@ -110,6 +110,13 @@ void RSRenderEngine::DrawLayers(RSPaintFilterCanvas& canvas, const std::vector<R
+                     iter->x, iter->y, iter->w, iter->h);
+             }
+             auto params = RSDividedRenderUtil::CreateBufferDrawParam(node, false, false, forceCPU);
++            if (!params.useCPU && params.buffer != nullptr) {
++                const auto bufferFormat = params.buffer->GetFormat();
++                if (bufferFormat == GRAPHIC_PIXEL_FMT_YCRCB_420_SP || bufferFormat == GRAPHIC_PIXEL_FMT_YCBCR_420_SP) {
++                    // The OHOS EGL native-buffer path in Mesa only imports RGB formats; compose YUV buffers via CPU.
++                    params.useCPU = true;
++                }
++            }
+ #ifdef USE_VIDEO_PROCESSING_ENGINE
+             RSBaseHdrUtil::SetBufferHDRParam(params, layer);
+ #endif

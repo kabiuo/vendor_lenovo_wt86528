@@ -1,0 +1,22 @@
+--- a/fs/ext4/ioctl.c	2026-12-19 16:16:07.444982998 +0800
++++ b/fs/ext4/ioctl.c	2026-12-19 16:16:07.463982771 +0800
+@@ -1583,6 +1583,11 @@
+ 			return -EOPNOTSUPP;
+ 		return fsverity_ioctl_enable(filp, (const void __user *)arg);
+ 
++	case FS_IOC_ENABLE_CODE_SIGN:
++		/* wt86528: /data is ext4 without the verity ro_compat flag; allow
++		 * OpenHarmony code-sign metadata on extracted native libraries. */
++		return fsverity_ioctl_enable_code_sign(filp, (const void __user *)arg);
++
+ 	case FS_IOC_MEASURE_VERITY:
+ 		if (!ext4_has_feature_verity(sb))
+ 			return -EOPNOTSUPP;
+@@ -1677,6 +1682,7 @@
+ 	case EXT4_IOC_SHUTDOWN:
+ 	case FS_IOC_GETFSMAP:
+ 	case FS_IOC_ENABLE_VERITY:
++	case FS_IOC_ENABLE_CODE_SIGN:
+ 	case FS_IOC_MEASURE_VERITY:
+ 	case FS_IOC_READ_VERITY_METADATA:
+ 	case EXT4_IOC_CLEAR_ES_CACHE:

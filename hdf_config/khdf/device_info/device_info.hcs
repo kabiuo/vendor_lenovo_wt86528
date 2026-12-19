@@ -1,0 +1,121 @@
+root {
+    device_info {
+        match_attr = "hdf_manager";
+        template host {
+            hostName = "";
+            priority = 100;
+            template device {
+                template deviceNode {
+                    policy = 0;
+                    priority = 100;
+                    preload = 0;
+                    permission = 0664;
+                    moduleName = "";
+                    serviceName = "";
+                    deviceMatchAttr = "";
+                }
+            }
+        }
+        base :: host {
+            hostName = "base_host";
+            priority = 50;
+            device_support :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 10;
+                    permission = 0644;
+                    moduleName = "HDF_KEVENT";
+                    serviceName = "hdf_kevent";
+                }
+            }
+        }
+        platform :: host {
+            hostName = "platform_host";
+            priority = 50;
+            device_gpio :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 10;
+                    permission = 0644;
+                    moduleName = "HDF_PLATFORM_GPIO_MANAGER";
+                    serviceName = "HDF_PLATFORM_GPIO_MANAGER";
+                }
+                device1 :: deviceNode {
+                    policy = 0;
+                    priority = 10;
+                    permission = 0644;
+                    moduleName = "linux_gpio_adapter";
+                    deviceMatchAttr = "linux_gpio_adapter";
+                }
+            }
+            device_i2c :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 10;
+                    permission = 0644;
+                    moduleName = "HDF_PLATFORM_I2C_MANAGER";
+                    serviceName = "HDF_PLATFORM_I2C_MANAGER";
+                    deviceMatchAttr = "hdf_platform_i2c_manager";
+                }
+                device1 :: deviceNode {
+                    policy = 0;
+                    priority = 10;
+                    permission = 0644;
+                    moduleName = "linux_i2c_adapter";
+                    deviceMatchAttr = "linux_i2c_adapter";
+                }
+            }
+        }
+        usb_pnp_linux :: host {
+            hostName = "usb_pnp_linux_host";
+            device_usb_pnp_linux :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 100;
+                    preload = 0;
+                    permission = 0664;
+                    moduleName = "HDF_USB_PNP_NOTIFY";
+                    serviceName = "hdf_usb_pnp_notify_service";
+                    deviceMatchAttr = "hdf_usb_pnp_notify_config";
+                }
+            }
+        }
+        input :: host {
+            hostName = "input_host";
+            priority = 100;
+            device_input_manager :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 100;
+                    preload = 0;
+                    permission = 0660;
+                    moduleName = "HDF_INPUT_MANAGER";
+                    serviceName = "hdf_input_host";
+                    deviceMatchAttr = "";
+                }
+            }
+            device_hdf_touch :: device {
+                device0 :: deviceNode {
+                    policy = 2;
+                    priority = 120;
+                    preload = 0;
+                    permission = 0660;
+                    moduleName = "HDF_TOUCH";
+                    serviceName = "hdf_input_event1";
+                    deviceMatchAttr = "touch_device1";
+                }
+            }
+            device_touch_chip :: device {
+                device0 :: deviceNode {
+                    policy = 0;
+                    priority = 130;
+                    preload = 0;
+                    permission = 0660;
+                    moduleName = "EDT_TOUCH_FT5X06";
+                    serviceName = "hdf_touch_ft5x06_service";
+                    deviceMatchAttr = "edt_ft5336_720p";
+                }
+            }
+        }
+    }
+}

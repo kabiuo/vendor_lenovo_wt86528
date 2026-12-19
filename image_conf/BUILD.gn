@@ -1,0 +1,53 @@
+# Copyright (c) 2024 OpenHarmony Lenovo wt86528 port
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
+import("//build/ohos.gni")
+
+# The wt86528 reuses the stock Android partitions:
+#   system  -> /usr       (system_image_conf.txt)
+#   cache   -> /vendor    (vendor image, see cfg/fstab.wt86528)
+#   userdata-> /data
+# The ASAN image includes are kept so `--build-target images` works for both
+# normal and ASAN builds.
+ohos_copy("userdata_image_conf") {
+  sources = [ "userdata_image_conf.txt" ]
+  outputs = [ "${product_output_dir}/imagesconf/{{source_file_part}}" ]
+}
+
+ohos_copy("system_image_conf_for_asan") {
+  sources = [ "system_image_conf.txt" ]
+  outputs = [ "${product_output_dir}/imagesconf/{{source_file_part}}" ]
+}
+
+ohos_copy("ramdisk_image_conf_for_asan") {
+  sources = [ "ramdisk_image_conf.txt" ]
+  outputs = [ "${product_output_dir}/imagesconf/{{source_file_part}}" ]
+}
+
+ohos_copy("updater_ramdisk_image_conf_for_asan") {
+  sources = [ "updater_ramdisk_image_conf.txt" ]
+  outputs = [ "${product_output_dir}/imagesconf/{{source_file_part}}" ]
+}
+
+group("custom_image_conf") {
+  deps = [
+    ":system_image_conf_for_asan",
+    ":userdata_image_conf",
+  ]
+  if (is_asan) {
+    deps += [
+      ":ramdisk_image_conf_for_asan",
+      ":updater_ramdisk_image_conf_for_asan",
+    ]
+  }
+}

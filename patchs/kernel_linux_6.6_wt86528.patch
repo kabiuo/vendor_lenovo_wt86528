@@ -1,0 +1,5498 @@
+diff --git a/arch/arm64/boot/dts/qcom/Makefile b/arch/arm64/boot/dts/qcom/Makefile
+index 0da076db0..70235756f 100644
+--- a/arch/arm64/boot/dts/qcom/Makefile
++++ b/arch/arm64/boot/dts/qcom/Makefile
+@@ -40,6 +40,7 @@ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-samsung-serranove.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-thwc-uf896.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-thwc-ufi001c.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-wingtech-wt88047.dtb
++dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-wingtech-wt86528.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8916-yiming-uz801v3.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8939-samsung-a7.dtb
+ dtb-$(CONFIG_ARCH_QCOM)	+= msm8939-sony-xperia-kanuti-tulip.dtb
+diff --git a/arch/arm64/boot/dts/qcom/msm8916-modem-qdsp6.dtsi b/arch/arm64/boot/dts/qcom/msm8916-modem-qdsp6.dtsi
+new file mode 100644
+index 000000000..1c6286160
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/msm8916-modem-qdsp6.dtsi
+@@ -0,0 +1,165 @@
++// SPDX-License-Identifier: (GPL-2.0-only OR BSD-3-Clause)
++/*
++ * msm8916-modem-qdsp6.dtsi describes the typical modem setup on MSM8916 devices
++ * (or similar SoCs) with audio routed via the QDSP6 services provided by the
++ * modem firmware. The digital/analog codec in the SoC/PMIC is used by default,
++ * but boards can define additional codecs by adding additional backend DAI links.
++ */
++
++#include <dt-bindings/sound/qcom,q6afe.h>
++#include <dt-bindings/sound/qcom,q6asm.h>
++#include <dt-bindings/sound/qcom,q6voice.h>
++
++&apr {
++	status = "okay";
++};
++
++&bam_dmux {
++	status = "okay";
++};
++
++&bam_dmux_dma {
++	status = "okay";
++};
++
++&gps_mem {
++	status = "okay";
++};
++
++&lpass {
++	status = "reserved"; /* Controlled by QDSP6 */
++};
++
++&lpass_codec {
++	status = "okay";
++};
++
++&mba_mem {
++	status = "okay";
++};
++
++&memshare {
++	status = "okay";
++};
++
++&mpss {
++	status = "okay";
++};
++
++&mpss_mem {
++	status = "okay";
++};
++
++&pm8916_codec {
++	status = "okay";
++};
++
++&q6afedai {
++	dai@16 {
++		reg = <PRIMARY_MI2S_RX>;
++		qcom,sd-lines = <0 1>;
++	};
++	dai@20 {
++		reg = <TERTIARY_MI2S_TX>;
++		qcom,sd-lines = <0 1>;
++	};
++};
++
++&q6asmdai {
++	dai@0 {
++		reg = <0>;
++		direction = <Q6ASM_DAI_RX>;
++	};
++	dai@1 {
++		reg = <1>;
++		direction = <Q6ASM_DAI_TX>;
++	};
++	dai@2 {
++		reg = <2>;
++		direction = <Q6ASM_DAI_RX>;
++	};
++	dai@3 {
++		reg = <3>;
++		direction = <Q6ASM_DAI_RX>;
++		is-compress-dai;
++	};
++};
++
++&sound {
++	compatible = "qcom,msm8916-qdsp6-sndcard";
++	model = "msm8916";
++
++	pinctrl-0 = <&cdc_pdm_default>;
++	pinctrl-1 = <&cdc_pdm_sleep>;
++	pinctrl-names = "default", "sleep";
++
++	status = "okay";
++
++	frontend0-dai-link {
++		link-name = "MultiMedia1";
++
++		cpu {
++			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA1>;
++		};
++	};
++
++	frontend1-dai-link {
++		link-name = "MultiMedia2";
++
++		cpu {
++			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA2>;
++		};
++	};
++
++	frontend2-dai-link {
++		link-name = "MultiMedia3";
++
++		cpu {
++			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA3>;
++		};
++	};
++
++	frontend3-dai-link {
++		link-name = "MultiMedia4";
++
++		cpu {
++			sound-dai = <&q6asmdai MSM_FRONTEND_DAI_MULTIMEDIA4>;
++		};
++	};
++
++	frontend4-dai-link {
++		link-name = "CS-Voice";
++
++		cpu {
++			sound-dai = <&q6voicedai CS_VOICE>;
++		};
++	};
++
++	sound_link_backend0: backend0-dai-link {
++		link-name = "Primary MI2S";
++
++		cpu {
++			sound-dai = <&q6afedai PRIMARY_MI2S_RX>;
++		};
++		platform {
++			sound-dai = <&q6routing>;
++		};
++		codec {
++			sound-dai = <&lpass_codec 0>, <&pm8916_codec 0>;
++		};
++	};
++
++	sound_link_backend1: backend1-dai-link {
++		link-name = "Tertiary MI2S";
++
++		cpu {
++			sound-dai = <&q6afedai TERTIARY_MI2S_TX>;
++		};
++		platform {
++			sound-dai = <&q6routing>;
++		};
++		codec {
++			sound-dai = <&lpass_codec 1>, <&pm8916_codec 1>;
++		};
++	};
++};
+diff --git a/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts
+new file mode 100644
+index 000000000..8d177b28c
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt86528.dts
+@@ -0,0 +1,317 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++/dts-v1/;
++
++#include "msm8916-wingtech-wt865x8.dtsi"
++
++/ {
++	model = "Lenovo A6010 (Wingtech WT86528)";
++	compatible = "wingtech,wt86528", "qcom,msm8916";
++	chassis-type = "handset";
++
++	/* left AW8736 */
++	speaker_amp_left: audio-amplifier-left {
++		compatible = "awinic,aw8738";
++
++		pinctrl-0 = <&spk_ext_pa_left_default>;
++		pinctrl-names = "default";
++
++		mode-gpios = <&tlmm 119 GPIO_ACTIVE_HIGH>;
++		awinic,mode = <3>;
++		sound-name-prefix = "Speaker Amp L";
++	};
++
++	/* right AW8736 */
++	speaker_amp_right: audio-amplifier-right {
++		compatible = "awinic,aw8738";
++
++		pinctrl-0 = <&spk_ext_pa_right_default>;
++		pinctrl-names = "default";
++
++		mode-gpios = <&tlmm 121 GPIO_ACTIVE_HIGH>;
++		awinic,mode = <3>;
++		sound-name-prefix = "Speaker Amp R";
++	};
++
++	gpio-leds {
++		compatible = "gpio-leds";
++
++		pinctrl-0 = <&gpio_leds_default>;
++		pinctrl-names = "default";
++
++		led-0 {
++			gpios = <&tlmm 16 GPIO_ACTIVE_LOW>;
++			label = "red";
++			default-state = "off";
++			retain-state-suspended;
++		};
++
++		led-1 {
++			gpios = <&tlmm 17 GPIO_ACTIVE_HIGH>;
++			label = "green";
++			default-state = "off";
++			retain-state-suspended;
++		};
++	};
++
++	usb_id: usb-id {
++		compatible = "linux,extcon-usb-gpio";
++		id-gpios = <&tlmm 110 GPIO_ACTIVE_HIGH>;
++		pinctrl-0 = <&usb_id_default>;
++		pinctrl-names = "default";
++	};
++};
++
++/*
++ * This unit ships the Yassy ILI9881 720p video-mode panel
++ * (downstream: qcom,mdss_dsi_ili9881_720p_video, "ili9881_HD720p_video_Yassy").
++ * The shared wt865x8 dtsi points at "wingtech,wt865x8-panel", for which no
++ * driver exists in this tree; override it with the generated Yassy driver's
++ * compatible so DRM/MSM can bind the panel and create the fbdev console.
++ */
++&mdss_dsi0 {
++	panel@0 {
++		compatible = "wingtech,yassy-ili9881";
++	};
++};
++
++&blsp_i2c2 {
++	magnetometer@c {
++		compatible = "asahi-kasei,ak09911";
++		reg = <0x0c>;
++
++		vdd-supply = <&pm8916_l17>;
++		vid-supply = <&pm8916_l6>;
++	};
++
++	imu@68 {
++		compatible = "invensense,mpu6880";
++		reg = <0x68>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <115 IRQ_TYPE_EDGE_RISING>;
++
++		vdd-supply = <&pm8916_l17>;
++		vddio-supply = <&pm8916_l6>;
++
++		pinctrl-0 = <&imu_default>;
++		pinctrl-names = "default";
++
++		mount-matrix = "1",  "0", "0",
++			       "0", "-1", "0",
++			       "0",  "0", "1";
++	};
++};
++
++&pm8916_codec {
++	qcom,micbias1-ext-cap;
++};
++
++&reg_lcd_neg {
++	regulator-min-microvolt = <5000000>;
++	regulator-max-microvolt = <5000000>;
++};
++
++&reg_lcd_pos {
++	regulator-min-microvolt = <5000000>;
++	regulator-max-microvolt = <5000000>;
++};
++
++&sound {
++	model = "wt86528";
++	widgets =
++		"Speaker", "Speaker",
++		"Headphone", "Headphones";
++	pin-switches = "Speaker", "Headphones";
++	audio-routing =
++		"Speaker", "Speaker Amp L OUT",
++		"Speaker", "Speaker Amp R OUT",
++		"Speaker Amp L IN", "HPH_L",
++		"Speaker Amp R IN", "HPH_R",
++		"Headphones", "Headphones Switch OUTL",
++		"Headphones", "Headphones Switch OUTR",
++		"Headphones Switch INL", "HPH_L",
++		"Headphones Switch INR", "HPH_R",
++		"AMIC1", "MIC BIAS External1",
++		"AMIC2", "MIC BIAS Internal2",
++		"AMIC3", "MIC BIAS External1";
++	aux-devs = <&speaker_amp_left>, <&speaker_amp_right>, <&headphones_switch>;
++};
++
++&usb {
++	extcon = <&usb_id>, <&usb_id>;
++};
++
++&usb_hs_phy {
++	extcon = <&usb_id>;
++};
++
++&tlmm {
++	gpio_leds_default: gpio-leds-default-state {
++		pins = "gpio16", "gpio17";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	imu_default: imu-default-state {
++		pins = "gpio115";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	spk_ext_pa_left_default: spk-ext-pa-left-default-state {
++		pins = "gpio119";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	spk_ext_pa_right_default: spk-ext-pa-right-default-state {
++		pins = "gpio121";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	usb_id_default: usb-id-default-state {
++		pins = "gpio110";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-pull-up;
++	};
++};
++
++/*
++ * This device shipped with a 32-bit Android kernel and its TrustZone
++ * firmware does not implement PSCI CPU_ON (returns NOT_SUPPORTED), so the
++ * upstream PSCI enable-method leaves CPU1-3 offline.  Use the Qualcomm
++ * ACC/APCS bring-up path instead, with the SCM cold boot address set to
++ * the AArch64 secondary entry point.
++ */
++&CPU0 {
++	enable-method = "qcom,msm8916-smp";
++	/delete-property/ power-domains;
++	/delete-property/ power-domain-names;
++};
++
++&CPU1 {
++	enable-method = "qcom,msm8916-smp";
++	/delete-property/ power-domains;
++	/delete-property/ power-domain-names;
++};
++
++&CPU2 {
++	enable-method = "qcom,msm8916-smp";
++	/delete-property/ power-domains;
++	/delete-property/ power-domain-names;
++};
++
++&CPU3 {
++	enable-method = "qcom,msm8916-smp";
++	/delete-property/ power-domains;
++	/delete-property/ power-domain-names;
++};
++
++&{/psci} {
++	status = "disabled";
++};
++
++/*
++ * Cameras: rear OmniVision OV8865 (8 MP, "sunny_q8v18a" module) on CSI0
++ * and front OmniVision OV5670 (5 MP) on CSI1.  Both sensors are connected
++ * to the shared CCI I2C bus.  The official downstream DTS also describes a
++ * 13 MP OV13850 rear variant; OV8865 is used here for the K31-T3 module and
++ * can be swapped for an OV13850 driver if the other module is populated.
++ */
++&pm8916_rpm_regulators {
++	pm8916_l10: l10 {
++		regulator-min-microvolt = <2800000>;
++		regulator-max-microvolt = <2800000>;
++	};
++};
++
++&camss {
++	status = "okay";
++
++	ports {
++		port@0 {
++			reg = <0>;
++			csiphy0_ep: endpoint {
++				clock-lanes = <1>;
++				data-lanes = <0 2 3 4>;
++				remote-endpoint = <&ov8865_ep>;
++			};
++		};
++
++		port@1 {
++			reg = <1>;
++			csiphy1_ep: endpoint {
++				data-lanes = <0 2>;
++				remote-endpoint = <&ov5670_ep>;
++			};
++		};
++	};
++};
++
++&cci {
++	status = "okay";
++};
++
++&cci_i2c0 {
++	ov8865: camera@36 {
++		compatible = "ovti,ov8865";
++		reg = <0x36>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&camera_rear_default>;
++
++		clocks = <&gcc GCC_CAMSS_MCLK0_CLK>;
++		clock-frequency = <19200000>;
++		assigned-clocks = <&gcc GCC_CAMSS_MCLK0_CLK>;
++		assigned-clock-rates = <19200000>;
++
++		avdd-supply = <&pm8916_l10>;
++		dovdd-supply = <&pm8916_l6>;
++		dvdd-supply = <&pm8916_l2>;
++
++		powerdown-gpios = <&tlmm 34 GPIO_ACTIVE_LOW>;
++		reset-gpios = <&tlmm 35 GPIO_ACTIVE_LOW>;
++
++		port {
++			ov8865_ep: endpoint {
++				data-lanes = <1 2 3 4>;
++				link-frequencies = /bits/ 64 <360000000>;
++				remote-endpoint = <&csiphy0_ep>;
++			};
++		};
++	};
++
++	ov5670: camera@10 {
++		compatible = "ovti,ov5670";
++		reg = <0x10>;
++
++		pinctrl-names = "default";
++		pinctrl-0 = <&camera_front_default>;
++
++		clocks = <&gcc GCC_CAMSS_MCLK1_CLK>;
++		assigned-clocks = <&gcc GCC_CAMSS_MCLK1_CLK>;
++		assigned-clock-rates = <19200000>;
++
++		avdd-supply = <&pm8916_l17>;
++		dovdd-supply = <&pm8916_l6>;
++		dvdd-supply = <&pm8916_l2>;
++
++		powerdown-gpios = <&tlmm 33 GPIO_ACTIVE_LOW>;
++		reset-gpios = <&tlmm 28 GPIO_ACTIVE_LOW>;
++
++		port {
++			ov5670_ep: endpoint {
++				data-lanes = <1 2>;
++				clock-noncontinuous;
++				remote-endpoint = <&csiphy1_ep>;
++			};
++		};
++	};
++};
+diff --git a/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt865x8.dtsi b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt865x8.dtsi
+new file mode 100644
+index 000000000..82cfad955
+--- /dev/null
++++ b/arch/arm64/boot/dts/qcom/msm8916-wingtech-wt865x8.dtsi
+@@ -0,0 +1,302 @@
++// SPDX-License-Identifier: GPL-2.0-only
++
++#include "msm8916-pm8916.dtsi"
++#include "msm8916-modem-qdsp6.dtsi"
++
++#include <dt-bindings/gpio/gpio.h>
++#include <dt-bindings/pinctrl/qcom,pmic-mpp.h>
++
++/ {
++	aliases {
++		mmc0 = &sdhc_1; /* eMMC */
++		mmc1 = &sdhc_2; /* SD card */
++		serial0 = &blsp_uart2;
++	};
++
++	chosen {
++		stdout-path = "serial0";
++	};
++
++	headphones_switch: audio-switch {
++		compatible = "simple-audio-amplifier";
++
++		pinctrl-0 = <&headphones_switch_default>;
++		pinctrl-names = "default";
++
++		enable-gpios = <&tlmm 120 GPIO_ACTIVE_HIGH>;
++		sound-name-prefix = "Headphones Switch";
++	};
++
++	backlight: backlight {
++		compatible = "pwm-backlight";
++		pwms = <&pm8916_pwm 0 100000>;
++
++		brightness-levels = <0 255>;
++		num-interpolated-steps = <255>;
++		default-brightness-level = <255>;
++	};
++
++	battery: battery {
++		compatible = "simple-battery";
++		voltage-min-design-microvolt = <3400000>;
++		voltage-max-design-microvolt = <4350000>;
++		energy-full-design-microwatt-hours = <8740000>;
++		charge-full-design-microamp-hours = <2300000>;
++
++		ocv-capacity-celsius = <25>;
++		ocv-capacity-table-0 = <4328000 100>, <4266000 95>, <4208000 90>,
++			<4154000 85>, <4102000 80>, <4062000 75>, <3992000 70>,
++			<3960000 65>, <3914000 60>, <3870000 55>, <3840000 50>,
++			<3818000 45>, <3800000 40>, <3784000 35>, <3770000 30>,
++			<3756000 25>, <3736000 20>, <3714000 16>, <3696000 13>,
++			<3690000 11>, <3689000 10>, <3688000 9>, <3686000 8>,
++			<3682000 7>, <3670000 6>, <3639000 5>, <3592000 4>,
++			<3530000 3>, <3448000 2>, <3320000 1>, <3000000 0>;
++	};
++
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		pinctrl-0 = <&gpio_keys_default>;
++		pinctrl-names = "default";
++
++		label = "GPIO Buttons";
++
++		volume-up-button {
++			label = "Volume Up";
++			gpios = <&tlmm 107 GPIO_ACTIVE_LOW>;
++			linux,code = <KEY_VOLUMEUP>;
++		};
++	};
++};
++
++&blsp_i2c2 {
++	status = "okay";
++
++	regulator@3e {
++		compatible = "ti,tps65132";
++		reg = <0x3e>;
++
++		pinctrl-0 = <&tps65132_en_default>;
++		pinctrl-names = "default";
++
++		reg_lcd_pos: outp {
++			regulator-name = "outp";
++			enable-gpios = <&tlmm 118 GPIO_ACTIVE_HIGH>;
++			regulator-active-discharge = <1>;
++		};
++
++		reg_lcd_neg: outn {
++			regulator-name = "outn";
++			enable-gpios = <&tlmm 117 GPIO_ACTIVE_HIGH>;
++			regulator-active-discharge = <1>;
++		};
++	};
++};
++
++&blsp_i2c5 {
++	status = "okay";
++
++	touchscreen@38 {
++		/* actually FT5336 */
++		compatible = "edt,edt-ft5306";
++		reg = <0x38>;
++
++		interrupt-parent = <&tlmm>;
++		interrupts = <13 IRQ_TYPE_EDGE_FALLING>;
++
++		vcc-supply = <&pm8916_l17>;
++		iovcc-supply = <&pm8916_l6>;
++
++		reset-gpios = <&tlmm 12 GPIO_ACTIVE_LOW>;
++
++		touchscreen-size-x = <720>;
++		touchscreen-size-y = <1280>;
++
++		pinctrl-0 = <&touchscreen_default>;
++		pinctrl-names = "default";
++	};
++};
++
++&blsp_uart2 {
++	status = "okay";
++};
++
++&gpu {
++	status = "okay";
++};
++
++&mdss {
++	status = "okay";
++};
++
++&mdss_dsi0 {
++	pinctrl-0 = <&mdss_default>;
++	pinctrl-1 = <&mdss_sleep>;
++	pinctrl-names = "default", "sleep";
++
++	panel@0 {
++		compatible = "wingtech,wt865x8-panel";
++		reg = <0>;
++
++		vsp-supply = <&reg_lcd_pos>;
++		vsn-supply = <&reg_lcd_neg>;
++
++		backlight = <&backlight>;
++		reset-gpios = <&tlmm 25 GPIO_ACTIVE_LOW>;
++
++		port {
++			panel_in: endpoint {
++				remote-endpoint = <&mdss_dsi0_out>;
++			};
++		};
++	};
++};
++
++&mdss_dsi0_out {
++	data-lanes = <0 1 2 3>;
++	remote-endpoint = <&panel_in>;
++};
++
++&mdss_dsi0_phy {
++	qcom,dsi-phy-regulator-ldo-mode;
++};
++
++&mpss_mem {
++	reg = <0x0 0x86800000 0x0 0x5500000>;
++};
++
++&pm8916_bms {
++	monitored-battery = <&battery>;
++	status = "okay";
++};
++
++&pm8916_codec {
++	qcom,micbias-lvl = <2800>;
++	qcom,mbhc-vthreshold-low = <75 150 237 450 500>;
++	qcom,mbhc-vthreshold-high = <75 150 237 450 500>;
++	qcom,hphl-jack-type-normally-open;
++};
++
++&pm8916_pwm {
++	pinctrl-0 = <&pwm_out>;
++	pinctrl-names = "default";
++	status = "okay";
++};
++
++&pm8916_resin {
++	linux,code = <KEY_VOLUMEDOWN>;
++	status = "okay";
++};
++
++&pm8916_rpm_regulators {
++	pm8916_l17: l17 {
++		regulator-min-microvolt = <2850000>;
++		regulator-max-microvolt = <2850000>;
++	};
++};
++
++&pm8916_vib {
++	status = "okay";
++};
++
++&sdhc_1 {
++	status = "okay";
++};
++
++&sdhc_2 {
++	pinctrl-0 = <&sdc2_default>;
++	pinctrl-1 = <&sdc2_sleep>;
++	pinctrl-names = "default", "sleep";
++
++	non-removable;
++
++	status = "okay";
++};
++
++&usb {
++	status = "okay";
++};
++
++&venus {
++	status = "okay";
++};
++
++&venus_mem {
++	status = "okay";
++};
++
++&wcnss {
++	status = "okay";
++};
++
++&wcnss_iris {
++	compatible = "qcom,wcn3620";
++};
++
++&wcnss_mem {
++	status = "okay";
++};
++
++&tlmm {
++	gpio_keys_default: gpio-keys-default-state {
++		pins = "gpio107";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-up;
++	};
++
++	headphones_switch_default: headphones-switch-default-state {
++		pins = "gpio120";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++
++	mdss_default: mdss-default-state {
++		pins = "gpio25";
++		function = "gpio";
++		drive-strength = <8>;
++		bias-disable;
++	};
++
++	mdss_sleep: mdss-sleep-state {
++		pins = "gpio25";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-pull-down;
++	};
++
++	touchscreen_default: touchscreen-default-state {
++		touchscreen-pins {
++			pins = "gpio13";
++			function = "gpio";
++			drive-strength = <2>;
++			bias-pull-up;
++		};
++
++		reset-pins {
++			pins = "gpio12";
++			function = "gpio";
++			drive-strength = <2>;
++			bias-disable;
++		};
++	};
++
++	tps65132_en_default: tps65132-en-default-state {
++		pins = "gpio117", "gpio118";
++		function = "gpio";
++		drive-strength = <2>;
++		bias-disable;
++	};
++};
++
++&pm8916_mpps {
++	pwm_out: mpp4-state {
++		pins = "mpp4";
++		function = "digital";
++		power-source = <PM8916_MPP_VPH>;
++		output-low;
++		qcom,dtest = <1>;
++	};
++};
+diff --git a/arch/arm64/boot/dts/qcom/msm8916.dtsi b/arch/arm64/boot/dts/qcom/msm8916.dtsi
+index 6f5f96853..3e9de157c 100644
+--- a/arch/arm64/boot/dts/qcom/msm8916.dtsi
++++ b/arch/arm64/boot/dts/qcom/msm8916.dtsi
+@@ -10,6 +10,8 @@
+ #include <dt-bindings/interrupt-controller/arm-gic.h>
+ #include <dt-bindings/power/qcom-rpmpd.h>
+ #include <dt-bindings/reset/qcom,gcc-msm8916.h>
++#include <dt-bindings/soc/qcom,apr.h>
++#include <dt-bindings/soc/qcom,memshare.h>
+ #include <dt-bindings/thermal/thermal.h>
+ 
+ / {
+@@ -74,23 +76,51 @@ rfsa@867e0000 {
+ 		};
+ 
+ 		mpss_mem: mpss@86800000 {
+-			reg = <0x0 0x86800000 0x0 0x2b00000>;
++			/*
++			 * The memory region for the mpss firmware is generally
++			 * relocatable and could be allocated dynamically.
++			 * However, many firmware versions tend to fail when
++			 * loaded to some special addresses, so it is hard to
++			 * define reliable alloc-ranges.
++			 *
++			 * alignment = <0x0 0x400000>;
++			 * alloc-ranges = <0x0 0x86800000 0x0 0x8000000>;
++			 */
++			reg = <0x0 0x86800000 0x0 0>; /* size is device-specific */
+ 			no-map;
++			status = "disabled";
+ 		};
+ 
+-		wcnss_mem: wcnss@89300000 {
+-			reg = <0x0 0x89300000 0x0 0x600000>;
++		wcnss_mem: wcnss {
++			size = <0x0 0x600000>;
++			alignment = <0x0 0x100000>;
++			alloc-ranges = <0x0 0x86800000 0x0 0x8000000>;
+ 			no-map;
++			status = "disabled";
+ 		};
+ 
+-		venus_mem: venus@89900000 {
+-			reg = <0x0 0x89900000 0x0 0x600000>;
++		venus_mem: venus {
++			size = <0x0 0x500000>;
++			alignment = <0x0 0x100000>;
++			alloc-ranges = <0x0 0x86800000 0x0 0x8000000>;
+ 			no-map;
++			status = "disabled";
+ 		};
+ 
+-		mba_mem: mba@8ea00000 {
++		mba_mem: mba {
++			size = <0x0 0x100000>;
++			alignment = <0x0 0x100000>;
++			alloc-ranges = <0x0 0x86800000 0x0 0x8000000>;
+ 			no-map;
+-			reg = <0 0x8ea00000 0 0x100000>;
++			status = "disabled";
++		};
++
++		gps_mem: gps {
++			size = <0x0 0x200000>;
++			alignment = <0x0 0x100000>;
++			alloc-ranges = <0x0 0x86800000 0x0 0x8000000>;
++			no-map;
++			status = "disabled";
+ 		};
+ 	};
+ 
+@@ -104,7 +134,7 @@ xo_board: xo-board {
+ 		sleep_clk: sleep-clk {
+ 			compatible = "fixed-clock";
+ 			#clock-cells = <0>;
+-			clock-frequency = <32764>;
++			clock-frequency = <32768>;
+ 		};
+ 	};
+ 
+@@ -243,6 +273,29 @@ scm: scm {
+ 		};
+ 	};
+ 
++	memshare: memshare {
++		compatible = "qcom,memshare";
++		qcom,legacy-client = <&memshare_gps>;
++
++		status = "disabled";
++
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		mpss@0 {
++			reg = <MEMSHARE_PROC_MPSS_V01>;
++			qcom,qrtr-node = <0>;
++
++			#address-cells = <1>;
++			#size-cells = <0>;
++
++			memshare_gps: gps@0 {
++				reg = <0>;
++				memory-region = <&gps_mem>;
++			};
++		};
++	};
++
+ 	pmu {
+ 		compatible = "arm,cortex-a53-pmu";
+ 		interrupts = <GIC_PPI 7 (GIC_CPU_MASK_SIMPLE(4) | IRQ_TYPE_LEVEL_HIGH)>;
+@@ -1750,7 +1803,7 @@ cci_i2c0: i2c-bus@0 {
+ 			};
+ 		};
+ 
+-		gpu@1c00000 {
++		gpu: gpu@1c00000 {
+ 			compatible = "qcom,adreno-306.0", "qcom,adreno";
+ 			reg = <0x01c00000 0x20000>;
+ 			reg-names = "kgsl_3d0_reg_memory";
+@@ -1773,6 +1826,7 @@ gpu@1c00000 {
+ 			power-domains = <&gcc OXILI_GDSC>;
+ 			operating-points-v2 = <&gpu_opp_table>;
+ 			iommus = <&gpu_iommu 1>, <&gpu_iommu 2>;
++			status = "disabled";
+ 
+ 			gpu_opp_table: opp-table {
+ 				compatible = "operating-points-v2";
+@@ -1797,7 +1851,7 @@ venus: video-codec@1d00000 {
+ 			clock-names = "core", "iface", "bus";
+ 			iommus = <&apps_iommu 5>;
+ 			memory-region = <&venus_mem>;
+-			status = "okay";
++			status = "disabled";
+ 
+ 			video-decoder {
+ 				compatible = "venus-decoder";
+@@ -1813,7 +1867,7 @@ apps_iommu: iommu@1ef0000 {
+ 			#size-cells = <1>;
+ 			#iommu-cells = <1>;
+ 			compatible = "qcom,msm8916-iommu", "qcom,msm-iommu-v1";
+-			ranges = <0 0x01e20000 0x20000>;
++			ranges = <0 0x01e20000 0x40000>;
+ 			reg = <0x01ef0000 0x3000>;
+ 			clocks = <&gcc GCC_SMMU_CFG_CLK>,
+ 				 <&gcc GCC_APSS_TCU_CLK>;
+@@ -1968,6 +2022,74 @@ smd-edge {
+ 
+ 				label = "hexagon";
+ 
++				apr: apr {
++					compatible = "qcom,apr-v2";
++					qcom,smd-channels = "apr_audio_svc";
++					qcom,domain = <APR_DOMAIN_ADSP>;
++					#address-cells = <1>;
++					#size-cells = <0>;
++					status = "disabled";
++
++					q6core: service@3 {
++						compatible = "qcom,q6core";
++						reg = <APR_SVC_ADSP_CORE>;
++					};
++
++					q6afe: service@4 {
++						compatible = "qcom,q6afe";
++						reg = <APR_SVC_AFE>;
++
++						q6afedai: dais {
++							compatible = "qcom,q6afe-dais";
++							#address-cells = <1>;
++							#size-cells = <0>;
++							#sound-dai-cells = <1>;
++						};
++					};
++
++					q6asm: service@7 {
++						compatible = "qcom,q6asm";
++						reg = <APR_SVC_ASM>;
++
++						q6asmdai: dais {
++							compatible = "qcom,q6asm-dais";
++							#address-cells = <1>;
++							#size-cells = <0>;
++							#sound-dai-cells = <1>;
++						};
++					};
++
++					q6adm: service@8 {
++						compatible = "qcom,q6adm";
++						reg = <APR_SVC_ADM>;
++
++						q6routing: routing {
++							compatible = "qcom,q6adm-routing";
++							#sound-dai-cells = <0>;
++						};
++					};
++
++					q6mvm: apr-service@9 {
++						compatible = "qcom,q6mvm";
++						reg = <APR_SVC_ADSP_MVM>;
++
++						q6voicedai: dais {
++							compatible = "qcom,q6voice-dais";
++							#sound-dai-cells = <0>;
++						};
++					};
++
++					q6cvs: apr-service@a {
++						compatible = "qcom,q6cvs";
++						reg = <APR_SVC_ADSP_CVS>;
++					};
++
++					q6cvp: apr-service@b {
++						compatible = "qcom,q6cvp";
++						reg = <APR_SVC_ADSP_CVP>;
++					};
++				};
++
+ 				fastrpc {
+ 					compatible = "qcom,fastrpc";
+ 					qcom,smd-channels = "fastrpcsmd-apps-dsp";
+diff --git a/arch/arm64/boot/dts/qcom/pm8916.dtsi b/arch/arm64/boot/dts/qcom/pm8916.dtsi
+index 223442f90..0984f02ca 100644
+--- a/arch/arm64/boot/dts/qcom/pm8916.dtsi
++++ b/arch/arm64/boot/dts/qcom/pm8916.dtsi
+@@ -41,6 +41,35 @@ watchdog {
+ 			};
+ 		};
+ 
++		pm8916_charger: charger@1000 {
++			compatible = "qcom,pm8916-lbc";
++			reg = <0x1000>, <0x1200>, <0x1300>, <0x1600>;
++			reg-names = "chgr", "bat_if", "usb", "misc";
++
++			interrupts = <0x0 0x10 0 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x10 5 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x10 6 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x10 7 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x12 0 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x12 1 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x13 0 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x13 1 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x13 2 IRQ_TYPE_EDGE_BOTH>,
++				     <0x0 0x13 4 IRQ_TYPE_EDGE_BOTH>;
++			interrupt-names = "vbat_det",
++					  "fast_chg",
++					  "chg_fail",
++					  "chg_done",
++					  "bat_pres",
++					  "temp_ok",
++					  "coarse_det",
++					  "usb_vbus",
++					  "chg_gone",
++					  "overtemp";
++
++			status = "disabled";
++		};
++
+ 		pm8916_usbin: usb-detect@1300 {
+ 			compatible = "qcom,pm8941-misc";
+ 			reg = <0x1300>;
+@@ -70,6 +99,10 @@ channel@0 {
+ 				reg = <VADC_USBIN>;
+ 				qcom,pre-scaling = <1 10>;
+ 			};
++			channel@6 {
++				reg = <VADC_VBAT_SNS>;
++				qcom,pre-scaling = <1 3>;
++			};
+ 			channel@7 {
+ 				reg = <VADC_VSYS>;
+ 				qcom,pre-scaling = <1 3>;
+@@ -91,6 +124,25 @@ channel@f {
+ 			};
+ 		};
+ 
++		pm8916_bms: battery@4000 {
++			compatible = "qcom,pm8916-bms-vm";
++			reg = <0x4000>;
++			interrupts = <0x0 0x40 0 IRQ_TYPE_EDGE_RISING>,
++				     <0x0 0x40 1 IRQ_TYPE_EDGE_RISING>,
++				     <0x0 0x40 2 IRQ_TYPE_EDGE_RISING>,
++				     <0x0 0x40 3 IRQ_TYPE_EDGE_RISING>,
++				     <0x0 0x40 4 IRQ_TYPE_EDGE_RISING>,
++				     <0x0 0x40 5 IRQ_TYPE_EDGE_RISING>;
++			interrupt-names = "cv_leave",
++					  "cv_enter",
++					  "ocv_good",
++					  "ocv_thr",
++					  "fifo",
++					  "state_chg";
++
++			status = "disabled";
++		};
++
+ 		rtc@6000 {
+ 			compatible = "qcom,pm8941-rtc";
+ 			reg = <0x6000>, <0x6100>;
+diff --git a/arch/arm64/kernel/Makefile b/arch/arm64/kernel/Makefile
+index d95b3d6b4..53fb57115 100644
+--- a/arch/arm64/kernel/Makefile
++++ b/arch/arm64/kernel/Makefile
+@@ -36,6 +36,8 @@ obj-y			:= debug-monitors.o entry.o irq.o fpsimd.o		\
+ 			   syscall.o proton-pack.o idreg-override.o idle.o	\
+ 			   patching.o
+ 
++obj-$(CONFIG_ARCH_QCOM)			+= msm8916_smp.o
++
+ obj-$(CONFIG_COMPAT)			+= sys32.o signal32.o			\
+ 					   sys_compat.o
+ obj-$(CONFIG_COMPAT)			+= sigreturn32.o
+diff --git a/arch/arm64/kernel/msm8916_smp.c b/arch/arm64/kernel/msm8916_smp.c
+new file mode 100644
+index 000000000..fd42ab112
+--- /dev/null
++++ b/arch/arm64/kernel/msm8916_smp.c
+@@ -0,0 +1,127 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * SMP bring-up for MSM8916 devices whose TrustZone firmware does not
++ * provide a usable PSCI CPU_ON implementation.
++ *
++ * Most MSM8916 devices shipped with a 32-bit Android kernel and only have
++ * the Qualcomm "arm-cortex-acc" CPU bring-up path.  PSCI CPU_ON returns
++ * PSCI_RET_NOT_SUPPORTED on those devices, so all secondary CPUs stay
++ * offline with the upstream PSCI enable-method.
++ *
++ * Instead:
++ *   1. Ask the secure monitor (SCM) to set the cold boot address to the
++ *      arm64 secondary entry point, with the AARCH64 boot flag.
++ *   2. Power up/release each core through its APCS/ACC block, using the
++ *      same sequence as the downstream kernel and U-Boot/lk2nd.
++ *
++ * This is selected by "qcom,msm8916-smp" in the cpu nodes' enable-method.
++ */
++
++#include <linux/delay.h>
++#include <linux/errno.h>
++#include <linux/init.h>
++#include <linux/io.h>
++#include <linux/of.h>
++#include <linux/of_address.h>
++#include <linux/firmware/qcom/qcom_scm.h>
++
++#include <asm/cpu_ops.h>
++#include <asm/smp.h>
++
++#define APCS_CPU_PWR_CTL	0x04
++#define CORE_PWRD_UP		BIT(7)
++#define COREPOR_RST		BIT(5)
++#define CORE_RST		BIT(4)
++#define CORE_MEM_HS		BIT(3)
++#define CORE_MEM_CLAMP		BIT(1)
++#define CLAMP			BIT(0)
++
++#define APC_PWR_GATE_CTL	0x14
++#define GDHS_CNT_SHIFT		24
++#define GDHS_EN			BIT(0)
++
++static int qcom_msm8916_cpu_init(unsigned int cpu)
++{
++	return 0;
++}
++
++static int qcom_msm8916_cpu_prepare(unsigned int cpu)
++{
++	static bool boot_addr_set;
++
++	if (boot_addr_set)
++		return 0;
++
++	if (qcom_scm_set_cold_boot_addr_aarch64(secondary_entry)) {
++		pr_err("%s: failed to set CPU boot address\n", __func__);
++		return -EOPNOTSUPP;
++	}
++
++	boot_addr_set = true;
++	return 0;
++}
++
++static void qcom_msm8916_release_cpu(void __iomem *reg)
++{
++	u32 reg_val;
++
++	/* Put the CPU into reset. */
++	reg_val = CORE_RST | COREPOR_RST | CLAMP | CORE_MEM_CLAMP;
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++
++	/* Turn on the BHS and set the BHS_CNT to 16 XO clock cycles. */
++	writel_relaxed(GDHS_EN | (0x10 << GDHS_CNT_SHIFT),
++		       reg + APC_PWR_GATE_CTL);
++	udelay(2);
++
++	reg_val &= ~CORE_MEM_CLAMP;
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++	reg_val |= CORE_MEM_HS;
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++	udelay(2);
++
++	reg_val = (reg_val | BIT(17)) & ~CLAMP;
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++	udelay(2);
++
++	/* Release the CPU out of reset. */
++	reg_val &= ~(CORE_RST | COREPOR_RST);
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++	reg_val |= CORE_PWRD_UP;
++	writel_relaxed(reg_val, reg + APCS_CPU_PWR_CTL);
++
++	/* Make sure the writes have reached the APCS block. */
++	mb();
++}
++
++static int qcom_msm8916_cpu_boot(unsigned int cpu)
++{
++	struct device_node *cpu_node, *acc_node;
++	void __iomem *reg;
++
++	cpu_node = of_get_cpu_node(cpu, NULL);
++	if (!cpu_node)
++		return -ENODEV;
++
++	acc_node = of_parse_phandle(cpu_node, "qcom,acc", 0);
++	of_node_put(cpu_node);
++	if (!acc_node)
++		return -ENODEV;
++
++	reg = of_iomap(acc_node, 0);
++	of_node_put(acc_node);
++	if (!reg)
++		return -ENOMEM;
++
++	qcom_msm8916_release_cpu(reg);
++	iounmap(reg);
++
++	return 0;
++}
++
++const struct cpu_operations qcom_msm8916_smp_ops __initconst = {
++	.name		= "qcom,msm8916-smp",
++	.cpu_init	= qcom_msm8916_cpu_init,
++	.cpu_prepare	= qcom_msm8916_cpu_prepare,
++	.cpu_boot	= qcom_msm8916_cpu_boot,
++};
+diff --git a/drivers/bluetooth/btqcomsmd.c b/drivers/bluetooth/btqcomsmd.c
+index 11c7e04bf..577a55a8b 100644
+--- a/drivers/bluetooth/btqcomsmd.c
++++ b/drivers/bluetooth/btqcomsmd.c
+@@ -107,18 +107,14 @@ static int btqcomsmd_close(struct hci_dev *hdev)
+ 
+ static int btqcomsmd_setup(struct hci_dev *hdev)
+ {
+-	struct sk_buff *skb;
+-
+-	skb = __hci_cmd_sync(hdev, HCI_OP_RESET, 0, NULL, HCI_INIT_TIMEOUT);
+-	if (IS_ERR(skb))
+-		return PTR_ERR(skb);
+-	kfree_skb(skb);
+-
+-	/* Devices do not have persistent storage for BD address. Retrieve
+-	 * it from the firmware node property.
++	/*
++	 * OpenHarmony drives this controller from userspace through the HDF
++	 * HCI vendor library and the kernel HCI user channel.  Do not send
++	 * HCI commands from the kernel setup hook: at early boot the WCNSS
++	 * Bluetooth core may not be ready yet, which leaves HCI_SETUP set
++	 * and makes the user channel permanently busy.
+ 	 */
+-	set_bit(HCI_QUIRK_USE_BDADDR_PROPERTY, &hdev->quirks);
+-
++	(void)hdev;
+ 	return 0;
+ }
+ 
+@@ -171,6 +167,11 @@ static int btqcomsmd_probe(struct platform_device *pdev)
+ 	hci_set_drvdata(hdev, btq);
+ 	btq->hdev = hdev;
+ 	SET_HCIDEV_DEV(hdev, &pdev->dev);
++	/*
++	 * Mark the device raw/unconfigured.  The userspace HDF HCI stack owns
++	 * the controller via HCI_CHANNEL_USER and performs the full init.
++	 */
++	set_bit(HCI_QUIRK_RAW_DEVICE, &hdev->quirks);
+ 
+ 	hdev->bus = HCI_SMD;
+ 	hdev->open = btqcomsmd_open;
+diff --git a/drivers/clk/qcom/gcc-msm8916.c b/drivers/clk/qcom/gcc-msm8916.c
+index 9c7c6b23c..f98384fae 100644
+--- a/drivers/clk/qcom/gcc-msm8916.c
++++ b/drivers/clk/qcom/gcc-msm8916.c
+@@ -849,6 +849,7 @@ static struct clk_rcg2 jpeg0_clk_src = {
+ 
+ static const struct freq_tbl ftbl_gcc_camss_mclk0_1_clk[] = {
+ 	F(9600000, P_XO, 2, 0, 0),
++	F(19200000, P_XO, 1, 0, 0),
+ 	F(23880000, P_GPLL0, 1, 2, 67),
+ 	F(66670000, P_GPLL0, 12, 0, 0),
+ 	{ }
+diff --git a/drivers/firmware/qcom_scm-smc.c b/drivers/firmware/qcom_scm-smc.c
+index 0a2a2c794..48a0ca91f 100644
+--- a/drivers/firmware/qcom_scm-smc.c
++++ b/drivers/firmware/qcom_scm-smc.c
+@@ -11,6 +11,7 @@
+ #include <linux/firmware/qcom/qcom_scm.h>
+ #include <linux/arm-smccc.h>
+ #include <linux/dma-mapping.h>
++#include <linux/dma-map-ops.h>
+ 
+ #include "qcom_scm.h"
+ 
+@@ -71,7 +72,7 @@ int scm_get_wq_ctx(u32 *wq_ctx, u32 *flags, u32 *more_pending)
+ 	struct arm_smccc_res get_wq_res;
+ 	struct arm_smccc_args get_wq_ctx = {0};
+ 
+-	get_wq_ctx.args[0] = ARM_SMCCC_CALL_VAL(ARM_SMCCC_FAST_CALL,
++	get_wq_ctx.args[0] = ARM_SMCCC_CALL_VAL(ARM_SMCCC_STD_CALL,
+ 				ARM_SMCCC_SMC_64, ARM_SMCCC_OWNER_SIP,
+ 				SCM_SMC_FNID(QCOM_SCM_SVC_WAITQ, QCOM_SCM_WAITQ_GET_WQ_CTX));
+ 
+@@ -192,12 +193,17 @@ int __scm_smc_call(struct device *dev, const struct qcom_scm_desc *desc,
+ 						      SCM_SMC_FIRST_EXT_IDX]);
+ 		}
+ 
+-		args_phys = dma_map_single(dev, args_virt, alloc_len,
+-					   DMA_TO_DEVICE);
++		if (likely(dev)) {
++			args_phys = dma_map_single(dev, args_virt, alloc_len,
++						   DMA_TO_DEVICE);
+ 
+-		if (dma_mapping_error(dev, args_phys)) {
+-			kfree(args_virt);
+-			return -ENOMEM;
++			if (dma_mapping_error(dev, args_phys)) {
++				kfree(args_virt);
++				return -ENOMEM;
++			}
++		} else {
++			args_phys = virt_to_phys(args_virt);
++			arch_sync_dma_for_device(args_phys, alloc_len, DMA_TO_DEVICE);
+ 		}
+ 
+ 		smc.args[SCM_SMC_LAST_REG_IDX] = args_phys;
+@@ -207,7 +213,8 @@ int __scm_smc_call(struct device *dev, const struct qcom_scm_desc *desc,
+ 	ret = __scm_smc_do(dev, &smc, &smc_res, atomic);
+ 
+ 	if (args_virt) {
+-		dma_unmap_single(dev, args_phys, alloc_len, DMA_TO_DEVICE);
++		if (likely(dev))
++			dma_unmap_single(dev, args_phys, alloc_len, DMA_TO_DEVICE);
+ 		kfree(args_virt);
+ 	}
+ 
+diff --git a/drivers/firmware/qcom_scm.c b/drivers/firmware/qcom_scm.c
+index 4c5c2b73d..02fa0510c 100644
+--- a/drivers/firmware/qcom_scm.c
++++ b/drivers/firmware/qcom_scm.c
+@@ -369,6 +369,37 @@ int qcom_scm_set_cold_boot_addr(void *entry)
+ }
+ EXPORT_SYMBOL_GPL(qcom_scm_set_cold_boot_addr);
+ 
++/**
++ * qcom_scm_set_cold_boot_addr_aarch64() - set cold boot address for AArch64
++ * @entry: Entry point function for the cpus
++ *
++ * Same as qcom_scm_set_cold_boot_addr(), but also passes the AARCH64 boot
++ * flag.  This is required on MSM8916 devices that shipped with a 32-bit
++ * kernel: the secure monitor otherwise starts secondary CPUs in AArch32.
++ *
++ * It may be called before the SCM device is probed, so a NULL device is
++ * passed through to allow early SMC calls without DMA-mapping a device.
++ */
++int qcom_scm_set_cold_boot_addr_aarch64(void *entry)
++{
++	struct qcom_scm_desc desc = {
++		.svc = QCOM_SCM_SVC_BOOT,
++		.cmd = QCOM_SCM_BOOT_SET_ADDR_MC,
++		.owner = ARM_SMCCC_OWNER_SIP,
++		.arginfo = QCOM_SCM_ARGS(6),
++		.args = {
++			virt_to_phys(entry),
++			/* Apply to all CPUs in all affinity levels */
++			~0ULL, ~0ULL, ~0ULL, ~0ULL,
++			QCOM_SCM_BOOT_MC_FLAG_COLDBOOT |
++				QCOM_SCM_BOOT_MC_FLAG_AARCH64,
++		},
++	};
++
++	return qcom_scm_call(__scm ? __scm->dev : NULL, &desc, NULL);
++}
++EXPORT_SYMBOL_GPL(qcom_scm_set_cold_boot_addr_aarch64);
++
+ /**
+  * qcom_scm_cpu_power_down() - Power down the cpu
+  * @flags:	Flags to flush cache
+diff --git a/drivers/gpu/drm/panel/Kconfig b/drivers/gpu/drm/panel/Kconfig
+index 3a2f4a9f1..92792a2ce 100644
+--- a/drivers/gpu/drm/panel/Kconfig
++++ b/drivers/gpu/drm/panel/Kconfig
+@@ -835,4 +835,14 @@ config DRM_PANEL_XINPENG_XPP055C272
+ 	  Say Y here if you want to enable support for the Xinpeng
+ 	  XPP055C272 controller for 720x1280 LCD panels with MIPI/RGB/SPI
+ 	  system interfaces.
++
++config DRM_PANEL_WINGTECH_YASSY_ILI9881
++	tristate "Wingtech Yassy ILI9881 720p DSI panel"
++	depends on OF
++	depends on DRM_MIPI_DSI
++	depends on BACKLIGHT_CLASS_DEVICE
++	help
++	  Say Y here if you want to enable support for the Wingtech Yassy
++	  ILI9881 720x1280 DSI panel used on Lenovo A6010 (wt86528).
++
+ endmenu
+diff --git a/drivers/gpu/drm/panel/Makefile b/drivers/gpu/drm/panel/Makefile
+index 433e93d57..d492a225f 100644
+--- a/drivers/gpu/drm/panel/Makefile
++++ b/drivers/gpu/drm/panel/Makefile
+@@ -85,3 +85,4 @@ obj-$(CONFIG_DRM_PANEL_VISIONOX_VTDR6130) += panel-visionox-vtdr6130.o
+ obj-$(CONFIG_DRM_PANEL_VISIONOX_R66451) += panel-visionox-r66451.o
+ obj-$(CONFIG_DRM_PANEL_WIDECHIPS_WS2401) += panel-widechips-ws2401.o
+ obj-$(CONFIG_DRM_PANEL_XINPENG_XPP055C272) += panel-xinpeng-xpp055c272.o
++obj-$(CONFIG_DRM_PANEL_WINGTECH_YASSY_ILI9881) += panel-wingtech-yassy-ili9881.o
+diff --git a/drivers/gpu/drm/panel/panel-wingtech-yassy-ili9881.c b/drivers/gpu/drm/panel/panel-wingtech-yassy-ili9881.c
+new file mode 100644
+index 000000000..c048fd4fe
+--- /dev/null
++++ b/drivers/gpu/drm/panel/panel-wingtech-yassy-ili9881.c
+@@ -0,0 +1,435 @@
++// SPDX-License-Identifier: GPL-2.0-only
++// Copyright (c) 2023 FIXME
++// Generated with linux-mdss-dsi-panel-driver-generator from vendor device tree:
++//   Copyright (c) 2013, The Linux Foundation. All rights reserved. (FIXME)
++
++#include <linux/delay.h>
++#include <linux/gpio/consumer.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/regulator/consumer.h>
++
++#include <drm/drm_mipi_dsi.h>
++#include <drm/drm_modes.h>
++#include <drm/drm_panel.h>
++
++struct ili9881 {
++	struct drm_panel panel;
++	struct mipi_dsi_device *dsi;
++	struct regulator_bulk_data supplies[2];
++	struct gpio_desc *reset_gpio;
++	bool prepared;
++};
++
++static inline struct ili9881 *to_ili9881(struct drm_panel *panel)
++{
++	return container_of(panel, struct ili9881, panel);
++}
++
++static void ili9881_reset(struct ili9881 *ctx)
++{
++	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
++	usleep_range(5000, 6000);
++	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
++	usleep_range(5000, 6000);
++	gpiod_set_value_cansleep(ctx->reset_gpio, 0);
++	msleep(30);
++}
++
++static int ili9881_on(struct ili9881 *ctx)
++{
++	struct mipi_dsi_device *dsi = ctx->dsi;
++	struct device *dev = &dsi->dev;
++	int ret;
++
++	dsi->mode_flags |= MIPI_DSI_MODE_LPM;
++
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x98, 0x81, 0x07);
++	mipi_dsi_dcs_write_seq(dsi, 0x03, 0x20);
++	mipi_dsi_dcs_write_seq(dsi, 0x04, 0x06);
++	mipi_dsi_dcs_write_seq(dsi, 0x05, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x06, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x07, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x08, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x09, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x0a, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x0b, 0x2f);
++	mipi_dsi_dcs_write_seq(dsi, 0x0c, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x0d, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x0e, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x0f, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x10, 0x40);
++	mipi_dsi_dcs_write_seq(dsi, 0x11, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x12, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x13, 0x90);
++	mipi_dsi_dcs_write_seq(dsi, 0x14, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x15, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x16, 0x2f);
++	mipi_dsi_dcs_write_seq(dsi, 0x17, 0x2f);
++	mipi_dsi_dcs_write_seq(dsi, 0x18, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x19, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x1a, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x1b, 0x50);
++	mipi_dsi_dcs_write_seq(dsi, 0x1c, 0x2c);
++	mipi_dsi_dcs_write_seq(dsi, 0x1d, 0x0c);
++	mipi_dsi_dcs_write_seq(dsi, 0x1e, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x1f, 0x87);
++	mipi_dsi_dcs_write_seq(dsi, 0x20, 0x86);
++	mipi_dsi_dcs_write_seq(dsi, 0x21, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x22, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x23, 0xc0);
++	mipi_dsi_dcs_write_seq(dsi, 0x24, 0x30);
++	mipi_dsi_dcs_write_seq(dsi, 0x25, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x26, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x27, 0x03);
++	mipi_dsi_dcs_write_seq(dsi, 0x30, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x31, 0x23);
++	mipi_dsi_dcs_write_seq(dsi, 0x32, 0x45);
++	mipi_dsi_dcs_write_seq(dsi, 0x33, 0x67);
++	mipi_dsi_dcs_write_seq(dsi, 0x34, 0x89);
++	mipi_dsi_dcs_write_seq(dsi, 0x35, 0xab);
++	mipi_dsi_dcs_write_seq(dsi, 0x36, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x37, 0x23);
++	mipi_dsi_dcs_write_seq(dsi, 0x38, 0x45);
++	mipi_dsi_dcs_write_seq(dsi, 0x39, 0x67);
++	mipi_dsi_dcs_write_seq(dsi, 0x3a, 0x89);
++	mipi_dsi_dcs_write_seq(dsi, 0x3b, 0xab);
++	mipi_dsi_dcs_write_seq(dsi, 0x3c, 0xcd);
++	mipi_dsi_dcs_write_seq(dsi, 0x3d, 0xef);
++	mipi_dsi_dcs_write_seq(dsi, 0x50, 0x11);
++	mipi_dsi_dcs_write_seq(dsi, 0x51, 0x06);
++	mipi_dsi_dcs_write_seq(dsi, 0x52, 0x0c);
++	mipi_dsi_dcs_write_seq(dsi, 0x53, 0x0d);
++	mipi_dsi_dcs_write_seq(dsi, 0x54, 0x0e);
++	mipi_dsi_dcs_write_seq(dsi, 0x55, 0x0f);
++	mipi_dsi_dcs_write_seq(dsi, 0x56, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x57, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x58, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x59, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5a, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5b, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5c, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5d, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5e, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5f, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x60, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x61, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x62, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x63, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x64, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x65, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x66, 0x08);
++	mipi_dsi_dcs_write_seq(dsi, 0x67, 0x08);
++	mipi_dsi_dcs_write_seq(dsi, 0x68, 0x0c);
++	mipi_dsi_dcs_write_seq(dsi, 0x69, 0x0d);
++	mipi_dsi_dcs_write_seq(dsi, 0x6a, 0x0e);
++	mipi_dsi_dcs_write_seq(dsi, 0x6b, 0x0f);
++	mipi_dsi_dcs_write_seq(dsi, 0x6c, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x6d, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x6e, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x6f, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x70, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x71, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x72, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x73, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x74, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x75, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x76, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x77, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x78, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x79, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x7a, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x7b, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x7c, 0x06);
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x98, 0x81, 0x08);
++	mipi_dsi_dcs_write_seq(dsi, 0x76, 0xb4);
++	mipi_dsi_dcs_write_seq(dsi, 0x78, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x74, 0x2b);
++	mipi_dsi_dcs_write_seq(dsi, 0x8e, 0x15);
++	mipi_dsi_dcs_write_seq(dsi, 0x40, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x7b, 0x04);
++	mipi_dsi_dcs_write_seq(dsi, 0x72, 0x25);
++	mipi_dsi_dcs_write_seq(dsi, 0x87, 0x3a);
++	mipi_dsi_dcs_write_seq(dsi, 0x7e, 0x4c);
++	mipi_dsi_dcs_write_seq(dsi, 0x6c, 0x05);
++	mipi_dsi_dcs_write_seq(dsi, 0x49, 0x10);
++	mipi_dsi_dcs_write_seq(dsi, 0x2d, 0x80);
++	mipi_dsi_dcs_write_seq(dsi, 0x50, 0x65);
++	mipi_dsi_dcs_write_seq(dsi, 0x53, 0x29);
++	mipi_dsi_dcs_write_seq(dsi, 0x54, 0x65);
++	mipi_dsi_dcs_write_seq(dsi, 0x55, 0x38);
++	mipi_dsi_dcs_write_seq(dsi, 0x57, 0x47);
++	mipi_dsi_dcs_write_seq(dsi, 0x58, 0x47);
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x98, 0x81, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0x22, 0x0a);
++	mipi_dsi_dcs_write_seq(dsi, 0x53, 0x91);
++	mipi_dsi_dcs_write_seq(dsi, 0x55, 0x78);
++	mipi_dsi_dcs_write_seq(dsi, 0x50, 0xa5);
++	mipi_dsi_dcs_write_seq(dsi, 0x51, 0xa2);
++	mipi_dsi_dcs_write_seq(dsi, 0x31, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0xa0, 0x0a);
++	mipi_dsi_dcs_write_seq(dsi, 0xa1, 0x1f);
++	mipi_dsi_dcs_write_seq(dsi, 0xa2, 0x2e);
++	mipi_dsi_dcs_write_seq(dsi, 0xa3, 0x16);
++	mipi_dsi_dcs_write_seq(dsi, 0xa4, 0x1b);
++	mipi_dsi_dcs_write_seq(dsi, 0xa5, 0x27);
++	mipi_dsi_dcs_write_seq(dsi, 0xa6, 0x1f);
++	mipi_dsi_dcs_write_seq(dsi, 0xa7, 0x1e);
++	mipi_dsi_dcs_write_seq(dsi, 0xa8, 0x94);
++	mipi_dsi_dcs_write_seq(dsi, 0xa9, 0x1e);
++	mipi_dsi_dcs_write_seq(dsi, 0xaa, 0x2b);
++	mipi_dsi_dcs_write_seq(dsi, 0xab, 0x93);
++	mipi_dsi_dcs_write_seq(dsi, 0xac, 0x1e);
++	mipi_dsi_dcs_write_seq(dsi, 0xad, 0x1d);
++	mipi_dsi_dcs_write_seq(dsi, 0xae, 0x53);
++	mipi_dsi_dcs_write_seq(dsi, 0xaf, 0x26);
++	mipi_dsi_dcs_write_seq(dsi, 0xb0, 0x2d);
++	mipi_dsi_dcs_write_seq(dsi, 0xb1, 0x55);
++	mipi_dsi_dcs_write_seq(dsi, 0xb2, 0x68);
++	mipi_dsi_dcs_write_seq(dsi, 0xb3, 0x3f);
++	mipi_dsi_dcs_write_seq(dsi, 0xc0, 0x01);
++	mipi_dsi_dcs_write_seq(dsi, 0xc1, 0x0f);
++	mipi_dsi_dcs_write_seq(dsi, 0xc2, 0x19);
++	mipi_dsi_dcs_write_seq(dsi, 0xc3, 0x16);
++	mipi_dsi_dcs_write_seq(dsi, 0xc4, 0x14);
++	mipi_dsi_dcs_write_seq(dsi, 0xc5, 0x25);
++	mipi_dsi_dcs_write_seq(dsi, 0xc6, 0x15);
++	mipi_dsi_dcs_write_seq(dsi, 0xc7, 0x1c);
++	mipi_dsi_dcs_write_seq(dsi, 0xc8, 0x78);
++	mipi_dsi_dcs_write_seq(dsi, 0xc9, 0x1d);
++	mipi_dsi_dcs_write_seq(dsi, 0xca, 0x28);
++	mipi_dsi_dcs_write_seq(dsi, 0xcb, 0x6a);
++	mipi_dsi_dcs_write_seq(dsi, 0xcc, 0x1c);
++	mipi_dsi_dcs_write_seq(dsi, 0xcd, 0x1a);
++	mipi_dsi_dcs_write_seq(dsi, 0xce, 0x4c);
++	mipi_dsi_dcs_write_seq(dsi, 0xcf, 0x1f);
++	mipi_dsi_dcs_write_seq(dsi, 0xd0, 0x25);
++	mipi_dsi_dcs_write_seq(dsi, 0xd1, 0x54);
++	mipi_dsi_dcs_write_seq(dsi, 0xd2, 0x62);
++	mipi_dsi_dcs_write_seq(dsi, 0xd3, 0x3f);
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x98, 0x81, 0x06);
++	mipi_dsi_dcs_write_seq(dsi, 0x1b, 0x02);
++	mipi_dsi_dcs_write_seq(dsi, 0x5a, 0x03);
++	mipi_dsi_dcs_write_seq(dsi, 0x1a, 0x06);
++	mipi_dsi_dcs_write_seq(dsi, 0x20, 0x09);
++	mipi_dsi_dcs_write_seq(dsi, 0x21, 0x0c);
++	mipi_dsi_dcs_write_seq(dsi, 0x22, 0x0f);
++	mipi_dsi_dcs_write_seq(dsi, 0xff, 0x98, 0x81, 0x00);
++	mipi_dsi_dcs_write_seq(dsi, 0x55, 0x80);
++	// WARNING: Ignoring weird SET_MAXIMUM_RETURN_PACKET_SIZE
++
++	ret = mipi_dsi_dcs_exit_sleep_mode(dsi);
++	if (ret < 0) {
++		dev_err(dev, "Failed to exit sleep mode: %d\n", ret);
++		return ret;
++	}
++	msleep(120);
++
++	ret = mipi_dsi_dcs_set_display_on(dsi);
++	if (ret < 0) {
++		dev_err(dev, "Failed to set display on: %d\n", ret);
++		return ret;
++	}
++	usleep_range(10000, 11000);
++
++	return 0;
++}
++
++static int ili9881_off(struct ili9881 *ctx)
++{
++	struct mipi_dsi_device *dsi = ctx->dsi;
++	struct device *dev = &dsi->dev;
++	int ret;
++
++	dsi->mode_flags &= ~MIPI_DSI_MODE_LPM;
++
++	ret = mipi_dsi_dcs_set_display_off(dsi);
++	if (ret < 0) {
++		dev_err(dev, "Failed to set display off: %d\n", ret);
++		return ret;
++	}
++	msleep(20);
++
++	ret = mipi_dsi_dcs_enter_sleep_mode(dsi);
++	if (ret < 0) {
++		dev_err(dev, "Failed to enter sleep mode: %d\n", ret);
++		return ret;
++	}
++	msleep(120);
++
++	return 0;
++}
++
++static int ili9881_prepare(struct drm_panel *panel)
++{
++	struct ili9881 *ctx = to_ili9881(panel);
++	struct device *dev = &ctx->dsi->dev;
++	int ret;
++
++	if (ctx->prepared)
++		return 0;
++
++	ret = regulator_bulk_enable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
++	if (ret < 0) {
++		dev_err(dev, "Failed to enable regulators: %d\n", ret);
++		return ret;
++	}
++
++	ili9881_reset(ctx);
++
++	ret = ili9881_on(ctx);
++	if (ret < 0) {
++		dev_err(dev, "Failed to initialize panel: %d\n", ret);
++		gpiod_set_value_cansleep(ctx->reset_gpio, 1);
++		regulator_bulk_disable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
++		return ret;
++	}
++
++	ctx->prepared = true;
++	return 0;
++}
++
++static int ili9881_unprepare(struct drm_panel *panel)
++{
++	struct ili9881 *ctx = to_ili9881(panel);
++	struct device *dev = &ctx->dsi->dev;
++	int ret;
++
++	if (!ctx->prepared)
++		return 0;
++
++	ret = ili9881_off(ctx);
++	if (ret < 0)
++		dev_err(dev, "Failed to un-initialize panel: %d\n", ret);
++
++	gpiod_set_value_cansleep(ctx->reset_gpio, 1);
++	regulator_bulk_disable(ARRAY_SIZE(ctx->supplies), ctx->supplies);
++
++	ctx->prepared = false;
++	return 0;
++}
++
++static const struct drm_display_mode ili9881_mode = {
++	.clock = (720 + 168 + 24 + 240) * (1280 + 12 + 4 + 20) * 60 / 1000,
++	.hdisplay = 720,
++	.hsync_start = 720 + 168,
++	.hsync_end = 720 + 168 + 24,
++	.htotal = 720 + 168 + 24 + 240,
++	.vdisplay = 1280,
++	.vsync_start = 1280 + 12,
++	.vsync_end = 1280 + 12 + 4,
++	.vtotal = 1280 + 12 + 4 + 20,
++	.width_mm = 59,
++	.height_mm = 104,
++};
++
++static int ili9881_get_modes(struct drm_panel *panel,
++			     struct drm_connector *connector)
++{
++	struct drm_display_mode *mode;
++
++	mode = drm_mode_duplicate(connector->dev, &ili9881_mode);
++	if (!mode)
++		return -ENOMEM;
++
++	drm_mode_set_name(mode);
++
++	mode->type = DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED;
++	connector->display_info.width_mm = mode->width_mm;
++	connector->display_info.height_mm = mode->height_mm;
++	drm_mode_probed_add(connector, mode);
++
++	return 1;
++}
++
++static const struct drm_panel_funcs ili9881_panel_funcs = {
++	.prepare = ili9881_prepare,
++	.unprepare = ili9881_unprepare,
++	.get_modes = ili9881_get_modes,
++};
++
++static int ili9881_probe(struct mipi_dsi_device *dsi)
++{
++	struct device *dev = &dsi->dev;
++	struct ili9881 *ctx;
++	int ret;
++
++	ctx = devm_kzalloc(dev, sizeof(*ctx), GFP_KERNEL);
++	if (!ctx)
++		return -ENOMEM;
++
++	ctx->supplies[0].supply = "vsp";
++	ctx->supplies[1].supply = "vsn";
++	ret = devm_regulator_bulk_get(dev, ARRAY_SIZE(ctx->supplies),
++				      ctx->supplies);
++	if (ret < 0)
++		return dev_err_probe(dev, ret, "Failed to get regulators\n");
++
++	ctx->reset_gpio = devm_gpiod_get(dev, "reset", GPIOD_OUT_HIGH);
++	if (IS_ERR(ctx->reset_gpio))
++		return dev_err_probe(dev, PTR_ERR(ctx->reset_gpio),
++				     "Failed to get reset-gpios\n");
++
++	ctx->dsi = dsi;
++	mipi_dsi_set_drvdata(dsi, ctx);
++
++	dsi->lanes = 4;
++	dsi->format = MIPI_DSI_FMT_RGB888;
++	dsi->mode_flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST |
++			  MIPI_DSI_MODE_VIDEO_HSE | MIPI_DSI_MODE_NO_EOT_PACKET |
++			  MIPI_DSI_CLOCK_NON_CONTINUOUS |
++			  MIPI_DSI_MODE_VIDEO_NO_HFP |
++			  MIPI_DSI_MODE_VIDEO_NO_HBP |
++			  MIPI_DSI_MODE_VIDEO_NO_HSA;
++
++	drm_panel_init(&ctx->panel, dev, &ili9881_panel_funcs,
++		       DRM_MODE_CONNECTOR_DSI);
++	ctx->panel.prepare_prev_first = true;
++
++	ret = drm_panel_of_backlight(&ctx->panel);
++	if (ret)
++		return dev_err_probe(dev, ret, "Failed to get backlight\n");
++
++	drm_panel_add(&ctx->panel);
++
++	ret = mipi_dsi_attach(dsi);
++	if (ret < 0) {
++		dev_err(dev, "Failed to attach to DSI host: %d\n", ret);
++		drm_panel_remove(&ctx->panel);
++		return ret;
++	}
++
++	return 0;
++}
++
++static void ili9881_remove(struct mipi_dsi_device *dsi)
++{
++	struct ili9881 *ctx = mipi_dsi_get_drvdata(dsi);
++	int ret;
++
++	ret = mipi_dsi_detach(dsi);
++	if (ret < 0)
++		dev_err(&dsi->dev, "Failed to detach from DSI host: %d\n", ret);
++
++	drm_panel_remove(&ctx->panel);
++}
++
++static const struct of_device_id ili9881_of_match[] = {
++	{ .compatible = "wingtech,yassy-ili9881" }, // FIXME
++	{ /* sentinel */ }
++};
++MODULE_DEVICE_TABLE(of, ili9881_of_match);
++
++static struct mipi_dsi_driver ili9881_driver = {
++	.probe = ili9881_probe,
++	.remove = ili9881_remove,
++	.driver = {
++		.name = "panel-ili9881",
++		.of_match_table = ili9881_of_match,
++	},
++};
++module_mipi_dsi_driver(ili9881_driver);
++
++MODULE_AUTHOR("linux-mdss-dsi-panel-driver-generator <fix@me>"); // FIXME
++MODULE_DESCRIPTION("DRM driver for ili9881_HD720p_video_Yassy");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/iio/adc/qcom-spmi-vadc.c b/drivers/iio/adc/qcom-spmi-vadc.c
+index f5c6f1f27..97c390bab 100644
+--- a/drivers/iio/adc/qcom-spmi-vadc.c
++++ b/drivers/iio/adc/qcom-spmi-vadc.c
+@@ -564,7 +564,7 @@ static const struct vadc_channels vadc_chans[] = {
+ 	VADC_CHAN_NO_SCALE(SPARE1_03, 1)
+ 	VADC_CHAN_NO_SCALE(USB_ID_MV, 1)
+ 	VADC_CHAN_VOLT(VCOIN, 1, SCALE_DEFAULT)
+-	VADC_CHAN_NO_SCALE(VBAT_SNS, 1)
++	VADC_CHAN_VOLT(VBAT_SNS, 1, SCALE_DEFAULT)
+ 	VADC_CHAN_VOLT(VSYS, 1, SCALE_DEFAULT)
+ 	VADC_CHAN_TEMP(DIE_TEMP, 0, SCALE_PMIC_THERM)
+ 	VADC_CHAN_VOLT(REF_625MV, 0, SCALE_DEFAULT)
+diff --git a/drivers/media/platform/qcom/camss/camss-ispif.c b/drivers/media/platform/qcom/camss/camss-ispif.c
+index b713f5b86..fb302530e 100644
+--- a/drivers/media/platform/qcom/camss/camss-ispif.c
++++ b/drivers/media/platform/qcom/camss/camss-ispif.c
+@@ -389,6 +389,10 @@ static int ispif_set_power(struct v4l2_subdev *sd, int on)
+ 			goto exit;
+ 		}
+ 
++		/* Enable the ISPIF line buffer, as done by the downstream driver. */
++		writel_relaxed(ISPIF_VFE_m_CTRL_0_PIX0_LINE_BUF_EN,
++			       ispif->base + ISPIF_VFE_m_CTRL_0(line->vfe_id));
++
+ 		ispif->intf_cmd[line->vfe_id].cmd_0 = CMD_ALL_NO_CHANGE;
+ 		ispif->intf_cmd[line->vfe_id].cmd_1 = CMD_ALL_NO_CHANGE;
+ 
+diff --git a/drivers/media/platform/qcom/camss/camss-vfe-4-1.c b/drivers/media/platform/qcom/camss/camss-vfe-4-1.c
+index 42047b11b..ab53747a2 100644
+--- a/drivers/media/platform/qcom/camss/camss-vfe-4-1.c
++++ b/drivers/media/platform/qcom/camss/camss-vfe-4-1.c
+@@ -207,8 +207,13 @@
+ #define CAMIF_TIMEOUT_SLEEP_US 1000
+ #define CAMIF_TIMEOUT_ALL_US 1000000
+ 
+-#define MSM_VFE_VFE0_UB_SIZE 1023
+-#define MSM_VFE_VFE0_UB_SIZE_RDI (MSM_VFE_VFE0_UB_SIZE / 3)
++/*
++ * VFE4.1 on MSM8916 has 1656 UB entries available for write masters (as used
++ * by the downstream driver). The RDI write master needs the full buffer to
++ * absorb bursts/latency; 341 entries caused intermittent ISPIF RDI overflow.
++ */
++#define MSM_VFE_VFE0_UB_SIZE 3310
++#define MSM_VFE_VFE0_UB_SIZE_RDI (MSM_VFE_VFE0_UB_SIZE / 2)
+ 
+ static u32 vfe_hw_version(struct vfe_device *vfe)
+ {
+@@ -300,6 +305,31 @@ static void vfe_get_wm_sizes(struct v4l2_pix_format_mplane *pix, u8 plane,
+ 			*height /= 2;
+ }
+ 
++static bool vfe_is_raw_packed_format(u32 pixelformat)
++{
++	switch (pixelformat) {
++	case V4L2_PIX_FMT_SBGGR8:
++	case V4L2_PIX_FMT_SGBRG8:
++	case V4L2_PIX_FMT_SGRBG8:
++	case V4L2_PIX_FMT_SRGGB8:
++	case V4L2_PIX_FMT_SBGGR10P:
++	case V4L2_PIX_FMT_SGBRG10P:
++	case V4L2_PIX_FMT_SGRBG10P:
++	case V4L2_PIX_FMT_SRGGB10P:
++	case V4L2_PIX_FMT_SBGGR12P:
++	case V4L2_PIX_FMT_SGBRG12P:
++	case V4L2_PIX_FMT_SGRBG12P:
++	case V4L2_PIX_FMT_SRGGB12P:
++	case V4L2_PIX_FMT_SBGGR14P:
++	case V4L2_PIX_FMT_SGBRG14P:
++	case V4L2_PIX_FMT_SGRBG14P:
++	case V4L2_PIX_FMT_SRGGB14P:
++		return true;
++	default:
++		return false;
++	}
++}
++
+ static void vfe_wm_line_based(struct vfe_device *vfe, u32 wm,
+ 			      struct v4l2_pix_format_mplane *pix,
+ 			      u8 plane, u32 enable)
+@@ -311,6 +341,24 @@ static void vfe_wm_line_based(struct vfe_device *vfe, u32 wm,
+ 
+ 		vfe_get_wm_sizes(pix, plane, &width, &height, &bytesperline);
+ 
++		if (vfe_is_raw_packed_format(pix->pixelformat)) {
++			/*
++			 * Frame-based raw RDI streams (on 8x16) still require
++			 * WR_BUFFER_CFG with the line length in 64-bit words
++			 * and burst length 3, otherwise the RDI write master
++			 * stalls and the ISPIF reports RDI overflow.
++			 */
++			wpl = DIV_ROUND_UP(bytesperline, 8);
++
++			reg = 0x3;
++			reg |= (height - 1) << 4;
++			reg |= wpl << 16;
++
++			writel_relaxed(reg, vfe->base +
++				       VFE_0_BUS_IMAGE_MASTER_n_WR_BUFFER_CFG(wm));
++			return;
++		}
++
+ 		wpl = vfe_word_per_line(pix->pixelformat, width);
+ 
+ 		reg = height - 1;
+diff --git a/drivers/media/platform/qcom/camss/camss-vfe-gen1.c b/drivers/media/platform/qcom/camss/camss-vfe-gen1.c
+index 239d3d4ac..ed5127db0 100644
+--- a/drivers/media/platform/qcom/camss/camss-vfe-gen1.c
++++ b/drivers/media/platform/qcom/camss/camss-vfe-gen1.c
+@@ -67,6 +67,7 @@ static int vfe_disable_output(struct vfe_line *line)
+ 
+ 	if (line->id != VFE_LINE_PIX) {
+ 		vfe->ops_gen1->wm_frame_based(vfe, output->wm_idx[0], 0);
++		vfe->ops_gen1->wm_line_based(vfe, output->wm_idx[0], NULL, 0, 0);
+ 		vfe->ops_gen1->bus_disconnect_wm_from_rdi(vfe, output->wm_idx[0], line->id);
+ 		vfe->ops_gen1->enable_irq_wm_line(vfe, output->wm_idx[0], line->id, 0);
+ 		vfe->ops_gen1->set_cgc_override(vfe, output->wm_idx[0], 0);
+@@ -244,6 +245,8 @@ static int vfe_enable_output(struct vfe_line *line)
+ 		vfe->ops_gen1->wm_set_ub_cfg(vfe, output->wm_idx[0],
+ 					    (ub_size + 1) * output->wm_idx[0], ub_size);
+ 		vfe->ops_gen1->wm_frame_based(vfe, output->wm_idx[0], 1);
++		vfe->ops_gen1->wm_line_based(vfe, output->wm_idx[0],
++					     &line->video_out.active_fmt.fmt.pix_mp, 0, 1);
+ 		vfe->ops_gen1->wm_enable(vfe, output->wm_idx[0], 1);
+ 		vfe->ops_gen1->bus_reload_wm(vfe, output->wm_idx[0]);
+ 	} else {
+diff --git a/drivers/media/platform/qcom/camss/camss-vfe.c b/drivers/media/platform/qcom/camss/camss-vfe.c
+index 965500b83..7afe68ce4 100644
+--- a/drivers/media/platform/qcom/camss/camss-vfe.c
++++ b/drivers/media/platform/qcom/camss/camss-vfe.c
+@@ -476,6 +476,16 @@ static int vfe_set_clock_rates(struct vfe_device *vfe)
+ 					min_rate = tmp;
+ 			}
+ 
++			/*
++			 * MSM8916 VFE needs at least the downstream 266.67 MHz core
++			 * clock even for raw RDI streams; the generic pixel-clock
++			 * calculation otherwise selects only 50 MHz and the VFE write
++			 * master falls behind ISPIF, causing RDI overflows.
++			 */
++			if (vfe->camss->version == CAMSS_8x16 &&
++			    min_rate < 266670000)
++				min_rate = 266670000;
++
+ 			camss_add_clock_margin(&min_rate);
+ 
+ 			for (j = 0; j < clock->nfreqs; j++)
+diff --git a/drivers/power/supply/Kconfig b/drivers/power/supply/Kconfig
+index a61bb1283..a764c5e95 100644
+--- a/drivers/power/supply/Kconfig
++++ b/drivers/power/supply/Kconfig
+@@ -629,6 +629,28 @@ config CHARGER_QCOM_SMBB
+ 	  documentation for more detail.  The base name for this driver is
+ 	  'pm8941_charger'.
+ 
++config BATTERY_PM8916_BMS_VM
++	tristate "Qualcomm PM8916 BMS-VM support"
++	depends on MFD_SPMI_PMIC || COMPILE_TEST
++	help
++	  Say Y to add support for Voltage Mode BMS block found in some
++	  Qualcomm PMICs such as PM8916. This hardware block provides
++	  battery voltage monitoring for the system.
++
++	  To compile this driver as module, choose M here: the
++	  module will be called pm8916_bms_vm.
++
++config CHARGER_PM8916_LBC
++	tristate "Qualcomm PM8916 Linear Battery Charger support"
++	depends on MFD_SPMI_PMIC || COMPILE_TEST
++	help
++	  Say Y here to add support for Linear Battery Charger block
++	  found in some Qualcomm PMICs such as PM8916. This hardware
++	  blokc provides simple CC/CV battery charger.
++
++	  To compile this driver as module, choose M here: the
++	  module will be called pm8916_lbc.
++
+ config CHARGER_BQ2415X
+ 	tristate "TI BQ2415x battery charger driver"
+ 	depends on I2C
+diff --git a/drivers/power/supply/Makefile b/drivers/power/supply/Makefile
+index a8a9fa6de..e4bd9eb12 100644
+--- a/drivers/power/supply/Makefile
++++ b/drivers/power/supply/Makefile
+@@ -84,6 +84,8 @@ obj-$(CONFIG_CHARGER_MP2629)	+= mp2629_charger.o
+ obj-$(CONFIG_CHARGER_MT6360)	+= mt6360_charger.o
+ obj-$(CONFIG_CHARGER_MT6370)	+= mt6370-charger.o
+ obj-$(CONFIG_CHARGER_QCOM_SMBB)	+= qcom_smbb.o
++obj-$(CONFIG_BATTERY_PM8916_BMS_VM)	+= pm8916_bms_vm.o
++obj-$(CONFIG_CHARGER_PM8916_LBC)	+= pm8916_lbc.o
+ obj-$(CONFIG_CHARGER_BQ2415X)	+= bq2415x_charger.o
+ obj-$(CONFIG_CHARGER_BQ24190)	+= bq24190_charger.o
+ obj-$(CONFIG_CHARGER_BQ24257)	+= bq24257_charger.o
+diff --git a/drivers/power/supply/pm8916_bms_vm.c b/drivers/power/supply/pm8916_bms_vm.c
+new file mode 100644
+index 000000000..dc4ef2318
+--- /dev/null
++++ b/drivers/power/supply/pm8916_bms_vm.c
+@@ -0,0 +1,380 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Copyright (c) 2023, Nikita Travkin <nikita@trvn.ru>
++ */
++
++#include <linux/errno.h>
++#include <linux/module.h>
++#include <linux/platform_device.h>
++#include <linux/power_supply.h>
++#include <linux/property.h>
++#include <linux/regmap.h>
++#include <linux/slab.h>
++#include <linux/delay.h>
++#include <linux/interrupt.h>
++#include <linux/timekeeping.h>
++#include <linux/mod_devicetable.h>
++#include <linux/iio/consumer.h>
++
++#define PM8916_PERPH_TYPE 0x04
++#define PM8916_BMS_VM_TYPE 0x020D
++
++#define PM8916_SEC_ACCESS 0xD0
++#define PM8916_SEC_MAGIC 0xA5
++
++#define PM8916_BMS_VM_STATUS1 0x08
++#define PM8916_BMS_VM_FSM_STATE(x) (((x) & 0b00111000) >> 3)
++#define PM8916_BMS_VM_FSM_STATE_S2 0x2
++
++#define PM8916_BMS_VM_MODE_CTL 0x40
++#define PM8916_BMS_VM_MODE_FORCE_S3 (BIT(0) | BIT(1))
++#define PM8916_BMS_VM_MODE_NORMAL (BIT(1) | BIT(3))
++
++#define PM8916_BMS_VM_EN_CTL 0x46
++#define PM8916_BMS_ENABLED BIT(7)
++
++#define PM8916_BMS_VM_FIFO_LENGTH_CTL 0x47
++#define PM8916_BMS_VM_S1_SAMPLE_INTERVAL_CTL 0x55
++#define PM8916_BMS_VM_S2_SAMPLE_INTERVAL_CTL 0x56
++#define PM8916_BMS_VM_S3_S7_OCV_DATA0 0x6A
++#define PM8916_BMS_VM_BMS_FIFO_REG_0_LSB 0xC0
++
++/* Using only 1 fifo is broken in hardware */
++#define PM8916_BMS_VM_FIFO_COUNT 2 /* 2 .. 8 */
++
++#define PM8916_BMS_VM_S1_SAMPLE_INTERVAL 10
++#define PM8916_BMS_VM_S2_SAMPLE_INTERVAL 10
++
++struct pm8916_bms_vm_battery {
++	struct device *dev;
++	struct power_supply *battery;
++	struct power_supply_battery_info *info;
++	struct iio_channel *vbat_chan;
++	struct regmap *regmap;
++	unsigned int reg;
++	unsigned int last_ocv;
++	time64_t last_ocv_time;
++	unsigned int vbat_now;
++	unsigned int fake_ocv;
++};
++
++static unsigned int pm8916_bms_vm_voltage(unsigned int raw)
++{
++	return raw * 300 - 100000;
++}
++
++static int pm8916_bms_vm_read_vbat(struct pm8916_bms_vm_battery *bat, int *uv)
++{
++	int ret;
++
++	if (!bat->vbat_chan)
++		return -ENODEV;
++
++	ret = iio_read_channel_processed(bat->vbat_chan, uv);
++	if (ret < 0)
++		return ret;
++
++	if (*uv <= 0)
++		return -EINVAL;
++
++	bat->vbat_now = *uv;
++	return 0;
++}
++
++static int pm8916_bms_vm_battery_get_property(struct power_supply *psy,
++					      enum power_supply_property psp,
++					      union power_supply_propval *val)
++{
++	struct pm8916_bms_vm_battery *bat = power_supply_get_drvdata(psy);
++	struct power_supply_battery_info *info = bat->info;
++	int supplied, vbat;
++
++	switch (psp) {
++	case POWER_SUPPLY_PROP_STATUS:
++		supplied = power_supply_am_i_supplied(psy);
++
++		if (supplied < 0 && supplied != -ENODEV)
++			return supplied;
++		else if (supplied && supplied != -ENODEV)
++			val->intval = POWER_SUPPLY_STATUS_CHARGING;
++		else
++			val->intval = POWER_SUPPLY_STATUS_DISCHARGING;
++		return 0;
++
++	case POWER_SUPPLY_PROP_HEALTH:
++		if (pm8916_bms_vm_read_vbat(bat, &vbat))
++			vbat = bat->vbat_now;
++
++		if (vbat < info->voltage_min_design_uv)
++			val->intval = POWER_SUPPLY_HEALTH_DEAD;
++		else if (vbat > info->voltage_max_design_uv + 100000)
++			val->intval = POWER_SUPPLY_HEALTH_OVERVOLTAGE;
++		else
++			val->intval = POWER_SUPPLY_HEALTH_GOOD;
++		return 0;
++
++	case POWER_SUPPLY_PROP_CAPACITY:
++		if (pm8916_bms_vm_read_vbat(bat, &vbat))
++			vbat = bat->vbat_now;
++
++		if (info->voltage_max_design_uv > info->voltage_min_design_uv) {
++			s64 range = info->voltage_max_design_uv -
++				    info->voltage_min_design_uv;
++			s64 soc = div_s64((s64)(vbat - info->voltage_min_design_uv) * 100,
++					  range);
++
++			val->intval = clamp_t(int, (int)soc, 0, 100);
++		} else {
++			val->intval = power_supply_batinfo_ocv2cap(info, bat->fake_ocv, 25);
++			val->intval = clamp_t(int, val->intval, 0, 100);
++		}
++		return 0;
++
++	case POWER_SUPPLY_PROP_VOLTAGE_NOW:
++		pm8916_bms_vm_read_vbat(bat, &vbat);
++		val->intval = bat->vbat_now;
++		return 0;
++
++	case POWER_SUPPLY_PROP_VOLTAGE_OCV:
++		/*
++		 * Hardware only reliably measures OCV when the system is off or suspended.
++		 * We expose the last known OCV value on boot, invalidating it after 180 seconds.
++		 */
++		if (ktime_get_seconds() - bat->last_ocv_time > 180)
++			return -ENODATA;
++
++		val->intval = bat->last_ocv;
++		return 0;
++
++	case POWER_SUPPLY_PROP_PRESENT:
++		val->intval = 1;
++		return 0;
++
++	case POWER_SUPPLY_PROP_TECHNOLOGY:
++		val->intval = POWER_SUPPLY_TECHNOLOGY_LION;
++		return 0;
++
++	case POWER_SUPPLY_PROP_TEMP:
++		val->intval = 250;
++		return 0;
++
++	default:
++		return -EINVAL;
++	}
++}
++
++static enum power_supply_property pm8916_bms_vm_battery_properties[] = {
++	POWER_SUPPLY_PROP_STATUS,
++	POWER_SUPPLY_PROP_VOLTAGE_NOW,
++	POWER_SUPPLY_PROP_VOLTAGE_OCV,
++	POWER_SUPPLY_PROP_HEALTH,
++	POWER_SUPPLY_PROP_CAPACITY,
++	POWER_SUPPLY_PROP_PRESENT,
++	POWER_SUPPLY_PROP_TECHNOLOGY,
++	POWER_SUPPLY_PROP_TEMP,
++};
++
++static irqreturn_t pm8916_bms_vm_fifo_update_done_irq(int irq, void *data)
++{
++	struct pm8916_bms_vm_battery *bat = data;
++	u16 vbat_data[PM8916_BMS_VM_FIFO_COUNT];
++	unsigned int tmp = 0;
++	int i, ret, vbat;
++
++	ret = regmap_bulk_read(bat->regmap, bat->reg + PM8916_BMS_VM_BMS_FIFO_REG_0_LSB,
++			       &vbat_data, PM8916_BMS_VM_FIFO_COUNT * 2);
++	if (ret)
++		return IRQ_HANDLED;
++
++	for (i = 0; i < PM8916_BMS_VM_FIFO_COUNT; i++) {
++		tmp = pm8916_bms_vm_voltage(vbat_data[i]);
++		bat->vbat_now = tmp;
++	}
++
++	pm8916_bms_vm_read_vbat(bat, &vbat);
++
++	regmap_write(bat->regmap, bat->reg + PM8916_BMS_VM_STATUS1, 0);
++	regmap_read(bat->regmap, bat->reg + PM8916_BMS_VM_STATUS1, &tmp);
++
++	power_supply_changed(bat->battery);
++
++	return IRQ_HANDLED;
++}
++
++static const struct power_supply_desc pm8916_bms_vm_battery_psy_desc = {
++	.name = "battery",
++	.type = POWER_SUPPLY_TYPE_BATTERY,
++	.properties = pm8916_bms_vm_battery_properties,
++	.num_properties = ARRAY_SIZE(pm8916_bms_vm_battery_properties),
++	.get_property = pm8916_bms_vm_battery_get_property,
++};
++
++static int pm8916_bms_vm_battery_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct pm8916_bms_vm_battery *bat;
++	struct power_supply_config psy_cfg = {};
++	int ret, irq, vbat;
++	unsigned int tmp;
++
++	bat = devm_kzalloc(dev, sizeof(*bat), GFP_KERNEL);
++	if (!bat)
++		return -ENOMEM;
++
++	bat->dev = dev;
++
++	bat->regmap = dev_get_regmap(pdev->dev.parent, NULL);
++	if (!bat->regmap)
++		return -ENODEV;
++
++	ret = device_property_read_u32(dev, "reg", &bat->reg);
++	if (ret < 0)
++		return -EINVAL;
++
++	ret = regmap_bulk_read(bat->regmap, bat->reg + PM8916_PERPH_TYPE, &tmp, 2);
++	if (ret)
++		goto comm_error;
++
++	if (tmp != PM8916_BMS_VM_TYPE)
++		return dev_err_probe(dev, -ENODEV, "Device reported wrong type: 0x%X\n", tmp);
++
++	ret = regmap_write(bat->regmap, bat->reg + PM8916_BMS_VM_S1_SAMPLE_INTERVAL_CTL,
++			   PM8916_BMS_VM_S1_SAMPLE_INTERVAL);
++	if (ret)
++		goto comm_error;
++	ret = regmap_write(bat->regmap, bat->reg + PM8916_BMS_VM_S2_SAMPLE_INTERVAL_CTL,
++			   PM8916_BMS_VM_S2_SAMPLE_INTERVAL);
++	if (ret)
++		goto comm_error;
++	ret = regmap_write(bat->regmap, bat->reg + PM8916_BMS_VM_FIFO_LENGTH_CTL,
++			   PM8916_BMS_VM_FIFO_COUNT << 4 | PM8916_BMS_VM_FIFO_COUNT);
++	if (ret)
++		goto comm_error;
++	ret = regmap_write(bat->regmap,
++			   bat->reg + PM8916_BMS_VM_EN_CTL, PM8916_BMS_ENABLED);
++	if (ret)
++		goto comm_error;
++
++	ret = regmap_bulk_read(bat->regmap,
++			       bat->reg + PM8916_BMS_VM_S3_S7_OCV_DATA0, &tmp, 2);
++	if (ret)
++		goto comm_error;
++
++	bat->last_ocv_time = ktime_get_seconds();
++	bat->last_ocv = pm8916_bms_vm_voltage(tmp);
++	bat->vbat_now = bat->last_ocv;
++	bat->fake_ocv = bat->last_ocv;
++
++	bat->vbat_chan = devm_iio_channel_get(dev, "vbat");
++	if (IS_ERR(bat->vbat_chan))
++		return dev_err_probe(dev, PTR_ERR(bat->vbat_chan),
++				     "Unable to get vbat channel\n");
++
++	psy_cfg.drv_data = bat;
++	psy_cfg.of_node = dev->of_node;
++
++	bat->battery = devm_power_supply_register(dev, &pm8916_bms_vm_battery_psy_desc, &psy_cfg);
++	if (IS_ERR(bat->battery))
++		return dev_err_probe(dev, PTR_ERR(bat->battery), "Unable to register battery\n");
++
++	ret = power_supply_get_battery_info(bat->battery, &bat->info);
++	if (ret)
++		return dev_err_probe(dev, ret, "Unable to get battery info\n");
++
++	pm8916_bms_vm_read_vbat(bat, &vbat);
++
++	irq = platform_get_irq_byname(pdev, "fifo");
++	if (irq < 0)
++		return irq;
++
++	ret = devm_request_threaded_irq(dev, irq, NULL, pm8916_bms_vm_fifo_update_done_irq,
++					IRQF_ONESHOT, "pm8916_vm_bms", bat);
++	if (ret)
++		return ret;
++
++	platform_set_drvdata(pdev, bat);
++
++	return 0;
++
++comm_error:
++	return dev_err_probe(dev, ret, "Unable to communicate with device\n");
++}
++
++static int pm8916_bms_vm_battery_suspend(struct platform_device *pdev, pm_message_t state)
++{
++	struct pm8916_bms_vm_battery *bat = platform_get_drvdata(pdev);
++	int ret;
++
++	/*
++	 * Due to a hardware quirk the FSM doesn't switch states normally.
++	 * Instead we unlock the debug registers and force S3 (Measure OCV/Sleep)
++	 * mode every time we suspend.
++	 */
++
++	ret = regmap_write(bat->regmap,
++			   bat->reg + PM8916_SEC_ACCESS, PM8916_SEC_MAGIC);
++	if (ret)
++		goto error;
++	ret = regmap_write(bat->regmap,
++			   bat->reg + PM8916_BMS_VM_MODE_CTL, PM8916_BMS_VM_MODE_FORCE_S3);
++	if (ret)
++		goto error;
++
++	return 0;
++
++error:
++	dev_err(bat->dev, "Failed to force S3 mode: %pe\n", ERR_PTR(ret));
++	return ret;
++}
++
++static int pm8916_bms_vm_battery_resume(struct platform_device *pdev)
++{
++	struct pm8916_bms_vm_battery *bat = platform_get_drvdata(pdev);
++	int ret, vbat;
++	unsigned int tmp;
++
++	ret = regmap_bulk_read(bat->regmap,
++			       bat->reg + PM8916_BMS_VM_S3_S7_OCV_DATA0, &tmp, 2);
++
++	bat->last_ocv_time = ktime_get_seconds();
++	bat->last_ocv = pm8916_bms_vm_voltage(tmp);
++	bat->fake_ocv = bat->last_ocv;
++
++	ret = regmap_write(bat->regmap,
++			   bat->reg + PM8916_SEC_ACCESS, PM8916_SEC_MAGIC);
++	if (ret)
++		goto error;
++	ret = regmap_write(bat->regmap,
++			   bat->reg + PM8916_BMS_VM_MODE_CTL, PM8916_BMS_VM_MODE_NORMAL);
++	if (ret)
++		goto error;
++
++	pm8916_bms_vm_read_vbat(bat, &vbat);
++
++	return 0;
++
++error:
++	dev_err(bat->dev, "Failed to return normal mode: %pe\n", ERR_PTR(ret));
++	return ret;
++}
++
++static const struct of_device_id pm8916_bms_vm_battery_of_match[] = {
++	{ .compatible = "qcom,pm8916-bms-vm", },
++	{}
++};
++MODULE_DEVICE_TABLE(of, pm8916_bms_vm_battery_of_match);
++
++static struct platform_driver pm8916_bms_vm_battery_driver = {
++	.driver = {
++		.name = "pm8916-bms-vm",
++		.of_match_table = pm8916_bms_vm_battery_of_match,
++	},
++	.probe = pm8916_bms_vm_battery_probe,
++	.suspend = pm8916_bms_vm_battery_suspend,
++	.resume = pm8916_bms_vm_battery_resume,
++};
++module_platform_driver(pm8916_bms_vm_battery_driver);
++
++MODULE_DESCRIPTION("pm8916 BMS-VM driver");
++MODULE_AUTHOR("Nikita Travkin <nikita@trvn.ru>");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/power/supply/pm8916_lbc.c b/drivers/power/supply/pm8916_lbc.c
+new file mode 100644
+index 000000000..6d92e98cb
+--- /dev/null
++++ b/drivers/power/supply/pm8916_lbc.c
+@@ -0,0 +1,381 @@
++// SPDX-License-Identifier: GPL-2.0-only
++/*
++ * Copyright (c) 2023, Nikita Travkin <nikita@trvn.ru>
++ */
++
++#include <linux/errno.h>
++#include <linux/module.h>
++#include <linux/platform_device.h>
++#include <linux/power_supply.h>
++#include <linux/property.h>
++#include <linux/regmap.h>
++#include <linux/slab.h>
++#include <linux/delay.h>
++#include <linux/interrupt.h>
++#include <linux/extcon-provider.h>
++#include <linux/mod_devicetable.h>
++
++/* Two bytes: type + subtype */
++#define PM8916_PERPH_TYPE 0x04
++#define PM8916_LBC_CHGR_TYPE 0x1502
++#define PM8916_LBC_BAT_IF_TYPE 0x1602
++#define PM8916_LBC_USB_TYPE 0x1702
++#define PM8916_LBC_MISC_TYPE 0x1802
++
++#define PM8916_LBC_CHGR_CHG_OPTION 0x08
++#define PM8916_LBC_CHGR_PMIC_CHARGER BIT(7)
++
++#define PM8916_LBC_CHGR_CHG_STATUS 0x09
++
++#define PM8916_INT_RT_STS 0x10
++
++#define PM8916_LBC_USB_USBIN_VALID BIT(1)
++
++#define PM8916_LBC_CHGR_VDD_MAX 0x40
++#define PM8916_LBC_CHGR_VDD_SAFE 0x41
++#define PM8916_LBC_CHGR_IBAT_MAX 0x44
++#define PM8916_LBC_CHGR_IBAT_SAFE 0x45
++
++#define PM8916_LBC_CHGR_TCHG_MAX_EN 0x60
++#define PM8916_LBC_CHGR_TCHG_MAX_ENABLED BIT(7)
++#define PM8916_LBC_CHGR_TCHG_MAX 0x61
++
++#define PM8916_LBC_CHGR_CHG_CTRL 0x49
++#define PM8916_LBC_CHGR_CHG_EN BIT(7)
++#define PM8916_LBC_CHGR_PSTG_EN BIT(5)
++
++#define PM8916_LBC_CHGR_MIN_CURRENT 90000
++#define PM8916_LBC_CHGR_MAX_CURRENT 1440000
++
++#define PM8916_LBC_CHGR_MIN_VOLTAGE 4000000
++#define PM8916_LBC_CHGR_MAX_VOLTAGE 4775000
++#define PM8916_LBC_CHGR_VOLTAGE_STEP 25000
++
++#define PM8916_LBC_CHGR_MIN_TIME 4
++#define PM8916_LBC_CHGR_MAX_TIME 256
++
++struct pm8916_lbc_charger {
++	struct device *dev;
++	struct extcon_dev *edev;
++	struct power_supply *charger;
++	struct power_supply_battery_info *info;
++	struct regmap *regmap;
++	unsigned int reg[4];
++	bool online;
++	unsigned int charge_voltage_max;
++	unsigned int charge_voltage_safe;
++	unsigned int charge_current_max;
++	unsigned int charge_current_safe;
++};
++
++static const unsigned int pm8916_lbc_charger_cable[] = {
++	EXTCON_USB,
++	EXTCON_NONE,
++};
++
++enum {
++	LBC_CHGR = 0,
++	LBC_BAT_IF,
++	LBC_USB,
++	LBC_MISC,
++};
++
++static int pm8916_lbc_charger_configure(struct pm8916_lbc_charger *chg)
++{
++	int ret = 0;
++	unsigned int tmp;
++
++	chg->charge_voltage_max = clamp_t(u32, chg->charge_voltage_max,
++					  PM8916_LBC_CHGR_MIN_VOLTAGE, chg->charge_voltage_safe);
++
++	tmp = chg->charge_voltage_max - PM8916_LBC_CHGR_MIN_VOLTAGE;
++	tmp /= PM8916_LBC_CHGR_VOLTAGE_STEP;
++	chg->charge_voltage_max = PM8916_LBC_CHGR_MIN_VOLTAGE + tmp * PM8916_LBC_CHGR_VOLTAGE_STEP;
++
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_VDD_MAX, tmp);
++	if (ret)
++		goto error;
++
++	chg->charge_current_max = min(chg->charge_current_max, chg->charge_current_safe);
++
++	tmp = clamp_t(u32, chg->charge_current_max,
++		      PM8916_LBC_CHGR_MIN_CURRENT, PM8916_LBC_CHGR_MAX_CURRENT);
++
++	tmp = chg->charge_current_max / PM8916_LBC_CHGR_MIN_CURRENT - 1;
++	chg->charge_current_max = (tmp + 1) * PM8916_LBC_CHGR_MIN_CURRENT;
++
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_IBAT_MAX, tmp);
++	if (ret)
++		goto error;
++
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_CHG_CTRL,
++			   PM8916_LBC_CHGR_CHG_EN | PM8916_LBC_CHGR_PSTG_EN);
++	if (ret)
++		goto error;
++
++	return ret;
++
++error:
++	dev_err(chg->dev, "Failed to configure charging: %pe\n", ERR_PTR(ret));
++	return ret;
++}
++
++static int pm8916_lbc_charger_get_property(struct power_supply *psy,
++					   enum power_supply_property psp,
++					   union power_supply_propval *val)
++{
++	struct pm8916_lbc_charger *chg = power_supply_get_drvdata(psy);
++
++	switch (psp) {
++	case POWER_SUPPLY_PROP_ONLINE:
++		val->intval = chg->online;
++		return 0;
++
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE_MAX:
++		val->intval = chg->charge_voltage_max;
++		return 0;
++
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
++		val->intval = chg->charge_current_max;
++		return 0;
++
++	default:
++		return -EINVAL;
++	};
++}
++
++static int pm8916_lbc_charger_set_property(struct power_supply *psy,
++					   enum power_supply_property prop,
++					   const union power_supply_propval *val)
++{
++	struct pm8916_lbc_charger *chg = power_supply_get_drvdata(psy);
++
++	switch (prop) {
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
++		chg->charge_current_max = val->intval;
++		return pm8916_lbc_charger_configure(chg);
++	default:
++		return -EINVAL;
++	}
++}
++
++static int pm8916_lbc_charger_property_is_writeable(struct power_supply *psy,
++						    enum power_supply_property psp)
++{
++	switch (psp) {
++	case POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT:
++		return true;
++	default:
++		return false;
++	}
++}
++
++static enum power_supply_property pm8916_lbc_charger_properties[] = {
++	POWER_SUPPLY_PROP_ONLINE,
++	POWER_SUPPLY_PROP_CONSTANT_CHARGE_VOLTAGE_MAX,
++	POWER_SUPPLY_PROP_CONSTANT_CHARGE_CURRENT,
++};
++
++static irqreturn_t pm8916_lbc_charger_state_changed_irq(int irq, void *data)
++{
++	struct pm8916_lbc_charger *chg = data;
++	unsigned int tmp;
++	int ret;
++
++	ret = regmap_read(chg->regmap, chg->reg[LBC_USB] + PM8916_INT_RT_STS, &tmp);
++	if (ret)
++		return IRQ_HANDLED;
++
++	chg->online = !!(tmp & PM8916_LBC_USB_USBIN_VALID);
++	extcon_set_state_sync(chg->edev, EXTCON_USB, chg->online);
++
++	power_supply_changed(chg->charger);
++
++	return IRQ_HANDLED;
++}
++
++static int pm8916_lbc_charger_probe_dt(struct pm8916_lbc_charger *chg)
++{
++	struct device *dev = chg->dev;
++	int ret = 0;
++	unsigned int tmp;
++
++	ret = device_property_read_u32(dev, "qcom,fast-charge-safe-voltage", &chg->charge_voltage_safe);
++	if (ret)
++		return ret;
++	if (chg->charge_voltage_safe < PM8916_LBC_CHGR_MIN_VOLTAGE)
++		return -EINVAL;
++
++	chg->charge_voltage_safe = clamp_t(u32, chg->charge_voltage_safe,
++					PM8916_LBC_CHGR_MIN_VOLTAGE, PM8916_LBC_CHGR_MAX_VOLTAGE);
++
++	tmp = chg->charge_voltage_safe - PM8916_LBC_CHGR_MIN_VOLTAGE;
++	tmp /= PM8916_LBC_CHGR_VOLTAGE_STEP;
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_VDD_SAFE, tmp);
++	if (ret)
++		return ret;
++
++	ret = device_property_read_u32(dev, "qcom,fast-charge-safe-current", &chg->charge_current_safe);
++	if (ret)
++		return ret;
++	if (chg->charge_current_safe < PM8916_LBC_CHGR_MIN_CURRENT)
++		return -EINVAL;
++
++	chg->charge_current_safe = clamp_t(u32, chg->charge_current_safe,
++					PM8916_LBC_CHGR_MIN_CURRENT, PM8916_LBC_CHGR_MAX_CURRENT);
++
++	chg->charge_current_max = chg->charge_current_safe;
++
++	tmp = chg->charge_current_safe / PM8916_LBC_CHGR_MIN_CURRENT - 1;
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_IBAT_SAFE, tmp);
++	if (ret)
++		return ret;
++
++	/* Disable charger timeout. */
++	ret = regmap_write(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_TCHG_MAX_EN, 0x00);
++	if (ret)
++		return ret;
++
++	return ret;
++}
++
++static const struct power_supply_desc pm8916_lbc_charger_psy_desc = {
++	.name = "pm8916-lbc-chgr",
++	.type = POWER_SUPPLY_TYPE_USB,
++	.properties = pm8916_lbc_charger_properties,
++	.num_properties = ARRAY_SIZE(pm8916_lbc_charger_properties),
++	.get_property = pm8916_lbc_charger_get_property,
++	.set_property = pm8916_lbc_charger_set_property,
++	.property_is_writeable = pm8916_lbc_charger_property_is_writeable,
++};
++
++static int pm8916_lbc_charger_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct pm8916_lbc_charger *chg;
++	struct power_supply_config psy_cfg = {};
++	int ret, len, irq;
++	unsigned int tmp;
++
++	chg = devm_kzalloc(dev, sizeof(*chg), GFP_KERNEL);
++	if (!chg)
++		return -ENOMEM;
++
++	chg->dev = dev;
++
++	chg->regmap = dev_get_regmap(pdev->dev.parent, NULL);
++	if (!chg->regmap)
++		return -ENODEV;
++
++	len = device_property_count_u32(dev, "reg");
++	if (len < 0)
++		return len;
++	if (len != 4)
++		return dev_err_probe(dev, -EINVAL,
++				     "Wrong amount of reg values: %d (4 expected)\n", len);
++
++	irq = platform_get_irq_byname(pdev, "usb_vbus");
++	if (irq < 0)
++		return irq;
++
++	ret = devm_request_threaded_irq(dev, irq, NULL, pm8916_lbc_charger_state_changed_irq,
++					IRQF_ONESHOT, "pm8916_lbc", chg);
++	if (ret)
++		return ret;
++
++	ret = device_property_read_u32_array(dev, "reg", chg->reg, len);
++	if (ret)
++		return ret;
++
++	ret = regmap_bulk_read(chg->regmap, chg->reg[LBC_CHGR] + PM8916_PERPH_TYPE, &tmp, 2);
++	if (ret)
++		goto comm_error;
++	if (tmp != PM8916_LBC_CHGR_TYPE)
++		goto type_error;
++
++	ret = regmap_bulk_read(chg->regmap, chg->reg[LBC_BAT_IF] + PM8916_PERPH_TYPE, &tmp, 2);
++	if (ret)
++		goto comm_error;
++	if (tmp != PM8916_LBC_BAT_IF_TYPE)
++		goto type_error;
++
++	ret = regmap_bulk_read(chg->regmap, chg->reg[LBC_USB] + PM8916_PERPH_TYPE, &tmp, 2);
++	if (ret)
++		goto comm_error;
++	if (tmp != PM8916_LBC_USB_TYPE)
++		goto type_error;
++
++	ret = regmap_bulk_read(chg->regmap, chg->reg[LBC_MISC] + PM8916_PERPH_TYPE, &tmp, 2);
++	if (ret)
++		goto comm_error;
++	if (tmp != PM8916_LBC_MISC_TYPE)
++		goto type_error;
++
++	ret = regmap_read(chg->regmap, chg->reg[LBC_CHGR] + PM8916_LBC_CHGR_CHG_OPTION, &tmp);
++	if (ret)
++		goto comm_error;
++	if (tmp != PM8916_LBC_CHGR_PMIC_CHARGER)
++		dev_err_probe(dev, -ENODEV, "The system is using an external charger\n");
++
++	ret = pm8916_lbc_charger_probe_dt(chg);
++	if (ret)
++		dev_err_probe(dev, ret, "Error while parsing device tree\n");
++
++	psy_cfg.drv_data = chg;
++	psy_cfg.of_node = dev->of_node;
++
++	chg->charger = devm_power_supply_register(dev, &pm8916_lbc_charger_psy_desc, &psy_cfg);
++	if (IS_ERR(chg->charger))
++		return dev_err_probe(dev, PTR_ERR(chg->charger), "Unable to register charger\n");
++
++	ret = power_supply_get_battery_info(chg->charger, &chg->info);
++	if (ret)
++		return dev_err_probe(dev, ret, "Unable to get battery info\n");
++
++	chg->edev = devm_extcon_dev_allocate(dev, pm8916_lbc_charger_cable);
++	if (IS_ERR(chg->edev))
++		return PTR_ERR(chg->edev);
++
++	ret = devm_extcon_dev_register(dev, chg->edev);
++	if (ret < 0)
++		return dev_err_probe(dev, ret, "failed to register extcon device\n");
++
++	ret = regmap_read(chg->regmap, chg->reg[LBC_USB] + PM8916_INT_RT_STS, &tmp);
++	if (ret)
++		goto comm_error;
++
++	chg->online = !!(tmp & PM8916_LBC_USB_USBIN_VALID);
++	extcon_set_state_sync(chg->edev, EXTCON_USB, chg->online);
++
++	chg->charge_voltage_max = chg->info->voltage_max_design_uv;
++	ret = pm8916_lbc_charger_configure(chg);
++	if (ret)
++		return ret;
++
++	return 0;
++
++comm_error:
++	return dev_err_probe(dev, ret, "Unable to communicate with device\n");
++
++type_error:
++	return dev_err_probe(dev, -ENODEV, "Device reported wrong type: 0x%X\n", tmp);
++}
++
++static const struct of_device_id pm8916_lbc_charger_of_match[] = {
++	{ .compatible = "qcom,pm8916-lbc", },
++	{}
++};
++MODULE_DEVICE_TABLE(of, pm8916_lbc_charger_of_match);
++
++static struct platform_driver pm8916_lbc_charger_driver = {
++	.driver = {
++		.name = "pm8916-lbc",
++		.of_match_table = pm8916_lbc_charger_of_match,
++	},
++	.probe = pm8916_lbc_charger_probe,
++};
++module_platform_driver(pm8916_lbc_charger_driver);
++
++MODULE_DESCRIPTION("pm8916 LBC driver");
++MODULE_AUTHOR("Nikita Travkin <nikita@trvn.ru>");
++MODULE_LICENSE("GPL");
+diff --git a/drivers/soc/qcom/Kconfig b/drivers/soc/qcom/Kconfig
+index 715348869..a21c6163e 100644
+--- a/drivers/soc/qcom/Kconfig
++++ b/drivers/soc/qcom/Kconfig
+@@ -78,6 +78,14 @@ config QCOM_MDT_LOADER
+ 	tristate
+ 	select QCOM_SCM
+ 
++config QCOM_MEMSHARE_QMI_SERVICE
++	tristate "Qualcomm QMI Shared Memory Service (MEMSHARE)"
++	select QCOM_QMI_HELPERS
++	help
++	  This service provides additional memory regions on request from
++	  remote processors. On some platforms it is used for GPS by
++	  the location service in the modem subsystem.
++
+ config QCOM_OCMEM
+ 	tristate "Qualcomm On Chip Memory (OCMEM) driver"
+ 	depends on ARCH_QCOM
+diff --git a/drivers/soc/qcom/Makefile b/drivers/soc/qcom/Makefile
+index bbca2e1e5..168c5ce9e 100644
+--- a/drivers/soc/qcom/Makefile
++++ b/drivers/soc/qcom/Makefile
+@@ -5,6 +5,8 @@ obj-$(CONFIG_QCOM_GENI_SE) +=	qcom-geni-se.o
+ obj-$(CONFIG_QCOM_COMMAND_DB) += cmd-db.o
+ obj-$(CONFIG_QCOM_GSBI)	+=	qcom_gsbi.o
+ obj-$(CONFIG_QCOM_MDT_LOADER)	+= mdt_loader.o
++obj-$(CONFIG_QCOM_MEMSHARE_QMI_SERVICE) += qcom_memshare.o
++qcom_memshare-y := memshare.o memshare_qmi_msg.o
+ obj-$(CONFIG_QCOM_OCMEM)	+= ocmem.o
+ obj-$(CONFIG_QCOM_PDR_HELPERS)	+= pdr_interface.o
+ obj-$(CONFIG_QCOM_PMIC_GLINK)	+= pmic_glink.o
+diff --git a/drivers/soc/qcom/memshare.c b/drivers/soc/qcom/memshare.c
+new file mode 100644
+index 000000000..4b7e12578
+--- /dev/null
++++ b/drivers/soc/qcom/memshare.c
+@@ -0,0 +1,504 @@
++// SPDX-License-Identifier: GPL-2.0
++
++#include <linux/kernel.h>
++#include <linux/types.h>
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_reserved_mem.h>
++#include <linux/device.h>
++#include <linux/platform_device.h>
++#include <linux/net.h>
++#include <linux/soc/qcom/qmi.h>
++
++#include "memshare_qmi_msg.h"
++
++#define MEMSHARE_MAX_CLIENTS 10
++
++struct memshare_client {
++	u32 id;
++	u32 proc_id;
++	u32 qrtr_node;
++	u32 size;
++	phys_addr_t phy_addr;
++};
++
++struct memshare {
++	struct device *dev;
++	struct qmi_handle qmi;
++	unsigned int client_cnt;
++	struct memshare_client *legacy_client;
++	struct memshare_client *clients[MEMSHARE_MAX_CLIENTS];
++};
++
++static struct memshare_client *memshare_get_client(struct memshare *share, u32 id, u32 proc_id)
++{
++	int i;
++
++	for (i = 0; i < share->client_cnt; i++)
++		if (share->clients[i]->id == id && share->clients[i]->proc_id == proc_id)
++			return share->clients[i];
++
++	return NULL;
++}
++
++static void memshare_alloc_req_handler(struct qmi_handle *qmi, struct sockaddr_qrtr *sq,
++				       struct qmi_txn *txn, const void *data)
++{
++	struct memshare *share = container_of(qmi, struct memshare, qmi);
++	const struct mem_alloc_req_msg_v01 *req = data;
++	struct mem_alloc_resp_msg_v01 resp = { .resp = QMI_RESULT_FAILURE_V01 };
++	struct memshare_client *client = share->legacy_client;
++	int ret;
++
++	dev_dbg(share->dev,
++		"alloc_req: num_bytes=%d, block_alignment_valid=%d, block_alignment=%d, node=%d\n",
++		req->num_bytes,
++		req->block_alignment_valid,
++		req->block_alignment,
++		sq->sq_node
++	);
++
++	if (!client) {
++		dev_err(share->dev, "Unknown request from legacy client (size=%d, node=%d)\n",
++			req->num_bytes, sq->sq_node);
++		goto send_response;
++	}
++
++	if (sq->sq_node != client->qrtr_node) {
++		dev_err(share->dev, "Request from node %d but %d expected\n",
++			sq->sq_node, client->qrtr_node);
++		goto send_response;
++	}
++
++	if (client->size && client->size != req->num_bytes) {
++		dev_err(share->dev, "Got a request with wrong size (size=%d)\n",
++			req->num_bytes);
++		goto send_response;
++	}
++
++	if (req->block_alignment_valid)
++		if (client->phy_addr % MEM_BLOCK_ALIGN_TO_BYTES(req->block_alignment) != 0)
++			dev_warn(share->dev, "Memory region is not aligned by %d bytes\n",
++				 MEM_BLOCK_ALIGN_TO_BYTES(req->block_alignment));
++
++	if (!client->phy_addr) {
++		dev_info(share->dev,
++			 "Client sent a request but no memory is configured (size=%d, node=%d)\n",
++			 req->num_bytes, sq->sq_node);
++		goto send_response;
++	}
++
++	resp.resp = QMI_RESULT_SUCCESS_V01;
++	resp.handle_valid = true;
++	resp.handle = client->phy_addr;
++	resp.num_bytes_valid = true;
++	resp.num_bytes = client->size;
++
++send_response:
++	ret = qmi_send_response(qmi, sq, txn, MEM_ALLOC_MSG_V01, MEM_MAX_MSG_LEN_V01,
++				mem_alloc_resp_msg_data_v01_ei, &resp);
++	if (ret < 0)
++		dev_err(share->dev, "Failed to send response: %d\n", ret);
++}
++
++static void memshare_free_req_handler(struct qmi_handle *qmi, struct sockaddr_qrtr *sq,
++				      struct qmi_txn *txn, const void *data)
++{
++	struct memshare *share = container_of(qmi, struct memshare, qmi);
++	const struct mem_free_req_msg_v01 *req = data;
++	struct mem_free_resp_msg_v01 resp = { .resp = QMI_RESULT_FAILURE_V01 };
++	struct memshare_client *client = share->legacy_client;
++	int ret;
++
++	dev_dbg(share->dev, "free_req: node=%d\n", sq->sq_node);
++
++	if (!client) {
++		dev_err(share->dev, "Unknown request from legacy client\n");
++		goto send_response;
++	}
++
++	if (sq->sq_node != client->qrtr_node) {
++		dev_err(share->dev, "Request from node %d but %d expected\n",
++			sq->sq_node, client->qrtr_node);
++		goto send_response;
++	}
++
++	if (client->phy_addr != req->handle) {
++		dev_err(share->dev, "Got a request with wrong address\n");
++		goto send_response;
++	}
++
++	resp.resp = QMI_RESULT_SUCCESS_V01;
++
++send_response:
++	ret = qmi_send_response(qmi, sq, txn, MEM_FREE_MSG_V01, MEM_MAX_MSG_LEN_V01,
++				mem_free_resp_msg_data_v01_ei, &resp);
++	if (ret < 0)
++		dev_err(share->dev, "Failed to send response: %d\n", ret);
++}
++
++static void memshare_alloc_generic_req_handler(struct qmi_handle *qmi, struct sockaddr_qrtr *sq,
++					       struct qmi_txn *txn, const void *data)
++{
++	struct memshare *share = container_of(qmi, struct memshare, qmi);
++	const struct mem_alloc_generic_req_msg_v01 *req = data;
++	struct mem_alloc_generic_resp_msg_v01 *resp;
++	struct memshare_client *client;
++	int ret;
++
++	resp = kzalloc(sizeof(*resp), GFP_KERNEL);
++	if (!resp)
++		return;
++
++	resp->resp.result = QMI_RESULT_FAILURE_V01;
++	resp->resp.error = QMI_ERR_INTERNAL_V01;
++
++	dev_dbg(share->dev,
++		"alloc_generic_req: num_bytes=%d, client_id=%d, proc_id=%d, sequence_id=%d, "
++		"alloc_contiguous_valid=%d, alloc_contiguous=%d, block_alignment_valid=%d, "
++		"block_alignment=%d, node=%d\n",
++		req->num_bytes,
++		req->client_id,
++		req->proc_id,
++		req->sequence_id,
++		req->alloc_contiguous_valid,
++		req->alloc_contiguous,
++		req->block_alignment_valid,
++		req->block_alignment,
++		sq->sq_node
++	);
++
++	client = memshare_get_client(share, req->client_id, req->proc_id);
++	if (!client) {
++		dev_err(share->dev,
++			"Got a request from unknown client (id=%d, proc=%d, size=%d, node=%d)\n",
++			req->client_id, req->proc_id, req->num_bytes, sq->sq_node);
++		goto send_response;
++	}
++
++	if (sq->sq_node != client->qrtr_node) {
++		dev_err(share->dev, "Request from node %d but %d expected\n",
++			sq->sq_node, client->qrtr_node);
++		goto send_response;
++	}
++
++	if (!client->phy_addr) {
++		dev_info(share->dev,
++			 "Client sent a request but no memory is configured "
++			 "(id=%d, proc=%d, size=%d, node=%d)\n",
++			 req->client_id, req->proc_id, req->num_bytes, sq->sq_node);
++		goto send_response;
++	}
++
++	if (client->size != req->num_bytes) {
++		dev_err(share->dev,
++			"Got a request with wrong size (id=%d, proc=%d, size=%d)\n",
++			req->client_id, req->proc_id, req->num_bytes);
++		goto send_response;
++	}
++
++	if (req->block_alignment_valid)
++		if (client->phy_addr % MEM_BLOCK_ALIGN_TO_BYTES(req->block_alignment) != 0)
++			dev_warn(share->dev, "Memory region is not aligned by %d bytes\n",
++				 MEM_BLOCK_ALIGN_TO_BYTES(req->block_alignment));
++
++	resp->resp.result = QMI_RESULT_SUCCESS_V01;
++	resp->resp.error = QMI_ERR_NONE_V01;
++	resp->sequence_id_valid = true;
++	resp->sequence_id = req->sequence_id;
++	resp->dhms_mem_alloc_addr_info_valid = true;
++	resp->dhms_mem_alloc_addr_info_len = 1;
++	resp->dhms_mem_alloc_addr_info[0].phy_addr = client->phy_addr;
++	resp->dhms_mem_alloc_addr_info[0].num_bytes = client->size;
++
++send_response:
++	ret = qmi_send_response(qmi, sq, txn, MEM_ALLOC_GENERIC_MSG_V01, MEM_MAX_MSG_LEN_V01,
++				mem_alloc_generic_resp_msg_data_v01_ei, resp);
++	if (ret < 0)
++		dev_err(share->dev, "Failed to send response: %d\n", ret);
++
++	kfree(resp);
++}
++
++static void memshare_free_generic_req_handler(struct qmi_handle *qmi, struct sockaddr_qrtr *sq,
++					      struct qmi_txn *txn, const void *data)
++{
++	struct memshare *share = container_of(qmi, struct memshare, qmi);
++	const struct mem_free_generic_req_msg_v01 *req = data;
++	struct mem_free_generic_resp_msg_v01 resp = {
++		.resp.result = QMI_RESULT_FAILURE_V01,
++		.resp.error = QMI_ERR_INTERNAL_V01,
++	};
++	struct memshare_client *client;
++	int ret;
++
++	dev_dbg(share->dev,
++		"free_generic_req: dhms_mem_alloc_addr_info_len=%d, client_id_valid=%d, "
++		"client_id=%d, proc_id_valid=%d, proc_id=%d, node=%d\n",
++		req->dhms_mem_alloc_addr_info_len,
++		req->client_id_valid,
++		req->client_id,
++		req->proc_id_valid,
++		req->proc_id,
++		sq->sq_node
++	);
++
++	if (req->dhms_mem_alloc_addr_info_len != 1) {
++		dev_err(share->dev, "addr_info_len = %d is unexpected\n",
++			req->dhms_mem_alloc_addr_info_len);
++		goto send_response;
++	}
++
++	if (!req->client_id_valid || !req->proc_id_valid) {
++		dev_err(share->dev, "Got a request from unknown client\n");
++		goto send_response;
++	}
++
++	client = memshare_get_client(share, req->client_id, req->proc_id);
++	if (!client) {
++		dev_err(share->dev, "Got a request from unknown client (id=%d, proc=%d)\n",
++			req->client_id, req->proc_id);
++		goto send_response;
++	}
++
++	if (req->dhms_mem_alloc_addr_info[0].phy_addr != client->phy_addr) {
++		dev_err(share->dev, "Client sent invalid handle\n");
++		goto send_response;
++	}
++
++	if (sq->sq_node != client->qrtr_node) {
++		dev_err(share->dev, "Request from node %d but %d expected\n",
++			sq->sq_node, client->qrtr_node);
++		goto send_response;
++	}
++
++	resp.resp.result = QMI_RESULT_SUCCESS_V01;
++	resp.resp.error = QMI_ERR_NONE_V01;
++
++send_response:
++	ret = qmi_send_response(qmi, sq, txn, MEM_FREE_GENERIC_MSG_V01, MEM_MAX_MSG_LEN_V01,
++				mem_free_generic_resp_msg_data_v01_ei, &resp);
++	if (ret < 0)
++		dev_err(share->dev, "Failed to send response: %d\n", ret);
++}
++
++static void memshare_query_size_req_handler(struct qmi_handle *qmi, struct sockaddr_qrtr *sq,
++					    struct qmi_txn *txn, const void *data)
++{
++	struct memshare *share = container_of(qmi, struct memshare, qmi);
++	const struct mem_query_size_req_msg_v01 *req = data;
++	struct mem_query_size_rsp_msg_v01 resp = {
++		.resp.result = QMI_RESULT_FAILURE_V01,
++		.resp.error = QMI_ERR_INTERNAL_V01,
++	};
++	struct memshare_client *client;
++	int ret;
++
++	dev_dbg(share->dev,
++		"query_size_req: client_id=%d, proc_id_valid=%d, proc_id=%d, node=%d\n",
++		req->client_id,
++		req->proc_id_valid,
++		req->proc_id,
++		sq->sq_node
++	);
++
++	client = memshare_get_client(share, req->client_id, req->proc_id);
++	if (!client) {
++		dev_err(share->dev, "Got a request from unknown client (id=%d, proc=%d)\n",
++			req->client_id, req->proc_id);
++		goto send_response;
++	}
++
++	if (sq->sq_node != client->qrtr_node) {
++		dev_err(share->dev, "Request from node %d but %d expected\n",
++			sq->sq_node, client->qrtr_node);
++		goto send_response;
++	}
++
++	if (!client->phy_addr)
++		goto send_response;
++
++	resp.resp.result = QMI_RESULT_SUCCESS_V01;
++	resp.resp.error = QMI_ERR_NONE_V01;
++	resp.size_valid = true;
++	resp.size = client->size;
++
++send_response:
++	ret = qmi_send_response(qmi, sq, txn, MEM_QUERY_SIZE_MSG_V01, MEM_MAX_MSG_LEN_V01,
++				mem_query_size_resp_msg_data_v01_ei, &resp);
++	if (ret < 0)
++		dev_err(share->dev, "Failed to send response: %d\n", ret);
++}
++
++static struct qmi_msg_handler memshare_handlers[] = {
++	{
++		.type = QMI_REQUEST,
++		.msg_id = MEM_ALLOC_MSG_V01,
++		.ei = mem_alloc_req_msg_data_v01_ei,
++		.decoded_size = sizeof(struct mem_alloc_req_msg_v01),
++		.fn = memshare_alloc_req_handler,
++	},
++	{
++		.type = QMI_REQUEST,
++		.msg_id = MEM_FREE_MSG_V01,
++		.ei = mem_free_req_msg_data_v01_ei,
++		.decoded_size = sizeof(struct mem_free_req_msg_v01),
++		.fn = memshare_free_req_handler,
++	},
++	{
++		.type = QMI_REQUEST,
++		.msg_id = MEM_ALLOC_GENERIC_MSG_V01,
++		.ei = mem_alloc_generic_req_msg_data_v01_ei,
++		.decoded_size = sizeof(struct mem_alloc_generic_req_msg_v01),
++		.fn = memshare_alloc_generic_req_handler,
++	},
++	{
++		.type = QMI_REQUEST,
++		.msg_id = MEM_FREE_GENERIC_MSG_V01,
++		.ei = mem_free_generic_req_msg_data_v01_ei,
++		.decoded_size = sizeof(struct mem_free_generic_req_msg_v01),
++		.fn = memshare_free_generic_req_handler,
++	},
++	{
++		.type = QMI_REQUEST,
++		.msg_id = MEM_QUERY_SIZE_MSG_V01,
++		.ei = mem_query_size_req_msg_data_v01_ei,
++		.decoded_size = sizeof(struct mem_query_size_req_msg_v01),
++		.fn = memshare_query_size_req_handler,
++	},
++	{ /* sentinel */ }
++};
++
++static int memshare_probe_dt(struct memshare *share)
++{
++	struct device_node *np = share->dev->of_node;
++	struct device_node *proc_node = NULL, *client_node = NULL, *mem_node = NULL;
++	struct reserved_mem *rmem;
++	int ret = 0;
++	u32 proc_id, qrtr_node;
++	struct memshare_client *client;
++	phandle legacy_client = 0;
++
++	ret = of_property_read_u32(np, "qcom,legacy-client", &legacy_client);
++	if (ret && ret != -EINVAL)
++		return ret;
++
++	for_each_available_child_of_node(np, proc_node) {
++		ret = of_property_read_u32(proc_node, "reg", &proc_id);
++		if (ret)
++			goto error;
++
++		ret = of_property_read_u32(proc_node, "qcom,qrtr-node", &qrtr_node);
++		if (ret)
++			goto error;
++
++		for_each_available_child_of_node(proc_node, client_node) {
++			if (share->client_cnt >= MEMSHARE_MAX_CLIENTS) {
++				ret = -EINVAL;
++				goto error;
++			}
++
++			client = devm_kzalloc(share->dev, sizeof(*client), GFP_KERNEL);
++			if (!client) {
++				ret = -ENOMEM;
++				goto error;
++			}
++
++			ret = of_property_read_u32(client_node, "reg", &client->id);
++			if (ret)
++				goto error;
++
++			client->proc_id = proc_id;
++			client->qrtr_node = qrtr_node;
++
++			mem_node = of_parse_phandle(client_node, "memory-region", 0);
++			if (mem_node) {
++				rmem = of_reserved_mem_lookup(mem_node);
++				of_node_put(mem_node);
++				if (!rmem) {
++					dev_err(share->dev, "unable to resolve memory-region\n");
++					ret = -EINVAL;
++					goto error;
++				}
++
++				client->phy_addr = rmem->base;
++				client->size = rmem->size;
++			}
++
++			if (client_node->phandle == legacy_client)
++				share->legacy_client = client;
++
++			share->clients[share->client_cnt] = client;
++			share->client_cnt++;
++		}
++	}
++
++	return 0;
++
++error:
++	of_node_put(client_node);
++	of_node_put(proc_node);
++	return ret;
++}
++
++static int memshare_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct memshare *share;
++	int ret;
++
++	share = devm_kzalloc(&pdev->dev, sizeof(*share), GFP_KERNEL);
++	if (!share)
++		return -ENOMEM;
++
++	share->dev = dev;
++	dev_set_drvdata(&pdev->dev, share);
++
++	ret = qmi_handle_init(&share->qmi, MEM_MAX_MSG_LEN_V01, NULL, memshare_handlers);
++	if (ret < 0)
++		return ret;
++
++	ret = memshare_probe_dt(share);
++	if (ret < 0)
++		goto error;
++
++	ret = qmi_add_server(&share->qmi, MEM_SERVICE_SVC_ID,
++			     MEM_SERVICE_VER, MEM_SERVICE_INS_ID);
++	if (ret < 0)
++		goto error;
++
++	return 0;
++
++error:
++	qmi_handle_release(&share->qmi);
++	return ret;
++}
++
++static int memshare_remove(struct platform_device *pdev)
++{
++	struct memshare *share = dev_get_drvdata(&pdev->dev);
++
++	qmi_handle_release(&share->qmi);
++
++	return 0;
++}
++
++static const struct of_device_id memshare_of_match[] = {
++	{ .compatible = "qcom,memshare", },
++	{ /* sentinel */ }
++};
++MODULE_DEVICE_TABLE(of, memshare_of_match);
++
++static struct platform_driver memshare_driver = {
++	.probe = memshare_probe,
++	.remove = memshare_remove,
++	.driver = {
++		.name = "qcom-memshare",
++		.of_match_table = of_match_ptr(memshare_of_match),
++	},
++};
++module_platform_driver(memshare_driver);
++
++MODULE_DESCRIPTION("Qualcomm Memory Share Service");
++MODULE_AUTHOR("Nikita Travkin <nikitos.tr@gmail.com>");
++MODULE_LICENSE("GPL v2");
+diff --git a/drivers/soc/qcom/memshare_qmi_msg.c b/drivers/soc/qcom/memshare_qmi_msg.c
+new file mode 100644
+index 000000000..0cbccaaa7
+--- /dev/null
++++ b/drivers/soc/qcom/memshare_qmi_msg.c
+@@ -0,0 +1,370 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2013-2015, 2017-2018, The Linux Foundation. All rights reserved.
++
++#include <linux/stddef.h>
++#include <linux/soc/qcom/qmi.h>
++
++#include "memshare_qmi_msg.h"
++
++struct qmi_elem_info mem_alloc_req_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_req_msg_v01, num_bytes),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_alloc_req_msg_v01, num_bytes),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_req_msg_v01, block_alignment_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_req_msg_v01, block_alignment_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_req_msg_v01, block_alignment),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_req_msg_v01, block_alignment),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_alloc_resp_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_SIGNED_2_BYTE_ENUM,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_resp_msg_v01, resp),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_alloc_resp_msg_v01, resp),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_resp_msg_v01, handle_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_resp_msg_v01, handle_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_8_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_resp_msg_v01, handle),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_resp_msg_v01, handle),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_resp_msg_v01, num_bytes_valid),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_resp_msg_v01, num_bytes_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_resp_msg_v01, num_bytes),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_resp_msg_v01, num_bytes),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_free_req_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_UNSIGNED_8_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_req_msg_v01, handle),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_free_req_msg_v01, handle),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_free_resp_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_SIGNED_2_BYTE_ENUM,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_resp_msg_v01, resp),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_free_resp_msg_v01, resp),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info dhms_mem_alloc_addr_info_type_v01_ei[] = {
++	{
++		.data_type      = QMI_UNSIGNED_8_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct dhms_mem_alloc_addr_info_type_v01, phy_addr),
++		.tlv_type       = QMI_COMMON_TLV_TYPE,
++		.offset         = offsetof(struct dhms_mem_alloc_addr_info_type_v01, phy_addr),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct dhms_mem_alloc_addr_info_type_v01, num_bytes),
++		.tlv_type       = QMI_COMMON_TLV_TYPE,
++		.offset         = offsetof(struct dhms_mem_alloc_addr_info_type_v01, num_bytes),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_alloc_generic_req_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01, num_bytes),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, num_bytes),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01, client_id),
++		.tlv_type       = 0x02,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, client_id),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01, proc_id),
++		.tlv_type       = 0x03,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, proc_id),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01, sequence_id),
++		.tlv_type       = 0x04,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, sequence_id),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01,
++					       alloc_contiguous_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01,
++					   alloc_contiguous_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_1_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01,
++					       alloc_contiguous),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, alloc_contiguous),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01,
++					       block_alignment_valid),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01,
++					   block_alignment_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_req_msg_v01,
++					       block_alignment),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_generic_req_msg_v01, block_alignment),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_alloc_generic_resp_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_STRUCT,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01, resp),
++		.tlv_type       = 0x02,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01, resp),
++		.ei_array	= qmi_response_type_v01_ei,
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01,
++					       sequence_id_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01, sequence_id_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01, sequence_id),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01, sequence_id),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01,
++					       dhms_mem_alloc_addr_info_valid),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01,
++					   dhms_mem_alloc_addr_info_valid),
++	},
++	{
++		.data_type	= QMI_DATA_LEN,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01,
++					       dhms_mem_alloc_addr_info_len),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01,
++					   dhms_mem_alloc_addr_info_len),
++	},
++	{
++		.data_type      = QMI_STRUCT,
++		.elem_len       = MAX_ARR_CNT_V01,
++		.elem_size      = sizeof_field(struct mem_alloc_generic_resp_msg_v01,
++					       dhms_mem_alloc_addr_info),
++		.array_type     = VAR_LEN_ARRAY,
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_alloc_generic_resp_msg_v01,
++					   dhms_mem_alloc_addr_info),
++		.ei_array       = dhms_mem_alloc_addr_info_type_v01_ei,
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_free_generic_req_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_DATA_LEN,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01,
++					       dhms_mem_alloc_addr_info_len),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01,
++					   dhms_mem_alloc_addr_info_len),
++	},
++	{
++		.data_type      = QMI_STRUCT,
++		.elem_len       = MAX_ARR_CNT_V01,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01,
++					       dhms_mem_alloc_addr_info),
++		.array_type     = VAR_LEN_ARRAY,
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01,
++					   dhms_mem_alloc_addr_info),
++		.ei_array	= dhms_mem_alloc_addr_info_type_v01_ei,
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01, client_id_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01, client_id_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01, client_id),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01, client_id),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01, proc_id_valid),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01, proc_id_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_req_msg_v01, proc_id),
++		.tlv_type       = 0x11,
++		.offset         = offsetof(struct mem_free_generic_req_msg_v01, proc_id),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_free_generic_resp_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_STRUCT,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_free_generic_resp_msg_v01, resp),
++		.tlv_type       = 0x02,
++		.offset         = offsetof(struct mem_free_generic_resp_msg_v01, resp),
++		.ei_array	= qmi_response_type_v01_ei,
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_query_size_req_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_req_msg_v01, client_id),
++		.tlv_type       = 0x01,
++		.offset         = offsetof(struct mem_query_size_req_msg_v01, client_id),
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_req_msg_v01, proc_id_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_query_size_req_msg_v01, proc_id_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_req_msg_v01, proc_id),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_query_size_req_msg_v01, proc_id),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
++
++struct qmi_elem_info mem_query_size_resp_msg_data_v01_ei[] = {
++	{
++		.data_type      = QMI_STRUCT,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_rsp_msg_v01, resp),
++		.tlv_type       = 0x02,
++		.offset         = offsetof(struct mem_query_size_rsp_msg_v01, resp),
++		.ei_array	= qmi_response_type_v01_ei,
++	},
++	{
++		.data_type      = QMI_OPT_FLAG,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_rsp_msg_v01, size_valid),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_query_size_rsp_msg_v01, size_valid),
++	},
++	{
++		.data_type      = QMI_UNSIGNED_4_BYTE,
++		.elem_len       = 1,
++		.elem_size      = sizeof_field(struct mem_query_size_rsp_msg_v01, size),
++		.tlv_type       = 0x10,
++		.offset         = offsetof(struct mem_query_size_rsp_msg_v01, size),
++	},
++	{
++		.data_type      = QMI_EOTI,
++	},
++};
+diff --git a/drivers/soc/qcom/memshare_qmi_msg.h b/drivers/soc/qcom/memshare_qmi_msg.h
+new file mode 100644
+index 000000000..c436330a0
+--- /dev/null
++++ b/drivers/soc/qcom/memshare_qmi_msg.h
+@@ -0,0 +1,228 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++/* Copyright (c) 2013-2015, 2017-2018, The Linux Foundation. All rights reserved. */
++
++#ifndef HEAP_MEM_EXT_SERVICE_01_H
++#define HEAP_MEM_EXT_SERVICE_01_H
++
++#include <linux/types.h>
++#include <linux/soc/qcom/qmi.h>
++
++#define MEM_SERVICE_SVC_ID 0x00000034
++#define MEM_SERVICE_INS_ID 1
++#define MEM_SERVICE_VER 1
++
++/* Service Message Definition */
++#define MEM_ALLOC_MSG_V01 0x0020
++#define MEM_FREE_MSG_V01 0x0021
++#define MEM_ALLOC_GENERIC_MSG_V01 0x0022
++#define MEM_FREE_GENERIC_MSG_V01 0x0023
++#define MEM_QUERY_SIZE_MSG_V01 0x0024
++
++#define MEM_MAX_MSG_LEN_V01 255
++#define MAX_ARR_CNT_V01 64
++
++#define MEM_BLOCK_ALIGN_TO_BYTES(x) (2 << (x)) /* 0..11 */
++
++/**
++ * Unless stated otherwise, any property X that is paired with X_valid
++ * property is an optional property. Other properties are mandatory.
++ */
++
++/**
++ * struct dhms_mem_alloc_addr_info_type_v01 - Element of memory block array.
++ * @phy_addr: Physical address of memory block.
++ * @num_bytes: Size of memory block.
++ */
++struct dhms_mem_alloc_addr_info_type_v01 {
++	u64 phy_addr;
++	u32 num_bytes;
++};
++
++/**
++ * struct mem_alloc_req_msg_v01 - Legacy memory allocation request.
++ * @num_bytes: Requested size.
++ * @block_alignment_valid: Must be set to true if block_alignment is being passed.
++ * @block_alignment: The block alignment for the memory block to be allocated.
++ *
++ * Request Message.
++ * This command is used for getting the multiple physically contiguous memory
++ * blocks from the server memory subsystem.
++ */
++struct mem_alloc_req_msg_v01 {
++	u32 num_bytes;
++	u8 block_alignment_valid;
++	u32 block_alignment;
++};
++
++/**
++ * struct mem_alloc_resp_msg_v01 - Response for legacy allocation memory request.
++ * @resp: Result Code. The result of the requested memory operation.
++ * @handle_valid: Must be set to true if handle is being passed.
++ * @handle: Memory Block Handle. The physical address of the memory allocated on the HLOS.
++ * @num_bytes_valid: Must be set to true if num_bytes is being passed.
++ * @num_bytes: Memory block size. The number of bytes actually allocated for the request.
++ *             This value can be smaller than the size requested in QMI_DHMS_MEM_ALLOC_REQ_MSG.
++ *
++ * Response Message.
++ * This command is used for getting the multiple physically contiguous memory
++ * blocks from the server memory subsystem
++ */
++struct mem_alloc_resp_msg_v01 {
++	u16 resp;
++	u8 handle_valid;
++	u64 handle;
++	u8 num_bytes_valid;
++	u32 num_bytes;
++};
++
++/**
++ * struct mem_free_req_msg_v01 - Legacy memory free request.
++ * @handle: Physical address of memory to be freed.
++ *
++ * Request Message.
++ * This command is used for releasing the multiple physically contiguous memory
++ * blocks to the server memory subsystem.
++ */
++struct mem_free_req_msg_v01 {
++	u64 handle;
++};
++
++/**
++ * struct mem_free_resp_msg_v01 - Response for legacy memory free request.
++ * @resp: Result of the requested memory operation.
++ *
++ * Response Message.
++ * This command is used for releasing the multiple physically contiguous memory
++ * blocks to the server memory subsystem.
++ */
++struct mem_free_resp_msg_v01 {
++	u16 resp;
++};
++
++/**
++ * struct mem_alloc_generic_req_msg_v01 - Memory allocation request.
++ * @num_bytes: Requested size.
++ * @client_id: Client ID.
++ * @proc_id: Peripheral ID.
++ * @sequence_id: Sequence ID.
++ * @alloc_contiguous_valid: Must be set to true if alloc_contiguous is being passed.
++ * @alloc_contiguous: alloc_contiguous is used to identify that clients are requesting
++ *                    for contiguous or non contiguous memory, default is contiguous.
++ *                    0 = non contiguous else contiguous.
++ * @block_alignment_valid: Must be set to true if block_alignment is being passed.
++ * @block_alignment: The block alignment for the memory block to be allocated.
++ *
++ * Request Message.
++ * This command is used for getting the multiple physically contiguous memory
++ * blocks from the server memory subsystem
++ */
++struct mem_alloc_generic_req_msg_v01 {
++	u32 num_bytes;
++	u32 client_id;
++	u32 proc_id;
++	u32 sequence_id;
++	u8 alloc_contiguous_valid;
++	u8 alloc_contiguous;
++	u8 block_alignment_valid;
++	u32 block_alignment;
++};
++
++/**
++ * struct mem_alloc_generic_resp_msg_v01 - Response for memory allocation request.
++ * @resp: Result Code. The result of the requested memory operation.
++ * @sequence_id_valid: Must be set to true if sequence_id is being passed.
++ * @sequence_id: Sequence ID. This property is marked as mandatory.
++ * @dhms_mem_alloc_addr_info_valid: Must be set to true if handle is being passed.
++ * @dhms_mem_alloc_addr_info_len: Handle Size.
++ * @dhms_mem_alloc_addr_info: Memory Block Handle. The physical address of the
++ *                            memory allocated on the HLOS.
++ *
++ * Response Message.
++ * This command is used for getting the multiple physically contiguous memory
++ * blocks from the server memory subsystem
++ */
++struct mem_alloc_generic_resp_msg_v01 {
++	struct qmi_response_type_v01 resp;
++	u8 sequence_id_valid;
++	u32 sequence_id;
++	u8 dhms_mem_alloc_addr_info_valid;
++	u8 dhms_mem_alloc_addr_info_len;
++	struct dhms_mem_alloc_addr_info_type_v01 dhms_mem_alloc_addr_info[MAX_ARR_CNT_V01];
++};
++
++/**
++ * struct mem_free_generic_req_msg_v01 - Memory free request.
++ * @dhms_mem_alloc_addr_info_len: Must be set to # of elments in array.
++ * @dhms_mem_alloc_addr_info: Physical address and size of the memory allocated
++ *                            on the HLOS to be freed.
++ * @client_id_valid: Must be set to true if client_id is being passed.
++ * @client_id: Client ID.
++ * @proc_id_valid: Must be set to true if proc_id is being passed.
++ * @proc_id: Peripheral ID.
++ *
++ * Request Message.
++ * This command is used for releasing the multiple physically contiguous memory
++ * blocks to the server memory subsystem
++ */
++struct mem_free_generic_req_msg_v01 {
++	u8 dhms_mem_alloc_addr_info_len;
++	struct dhms_mem_alloc_addr_info_type_v01 dhms_mem_alloc_addr_info[MAX_ARR_CNT_V01];
++	u8 client_id_valid;
++	u32 client_id;
++	u8 proc_id_valid;
++	u32 proc_id;
++};
++
++/**
++ * struct mem_free_generic_resp_msg_v01 - Response for memory free request.
++ * @resp: Result of the requested memory operation.
++ *
++ * Response Message.
++ * This command is used for releasing the multiple physically contiguous memory
++ * blocks to the server memory subsystem
++ */
++struct mem_free_generic_resp_msg_v01 {
++	struct qmi_response_type_v01 resp;
++};
++
++/**
++ * struct mem_query_size_req_msg_v01 - Size query request.
++ * @client_id: Client ID.
++ * @proc_id_valid: proc_id_valid must be set to true if proc_id is being passed.
++ * @proc_id: Proc ID.
++ *
++ * Request Message.
++ */
++struct mem_query_size_req_msg_v01 {
++	u32 client_id;
++	u8 proc_id_valid;
++	u32 proc_id;
++};
++
++/**
++ * struct mem_query_size_rsp_msg_v01 - Response for Size query request.
++ * @resp: Result Code.
++ * @size_valid: size_valid must be set to true if size is being passed.
++ * @size: Size.
++ *
++ * Response Message.
++ */
++struct mem_query_size_rsp_msg_v01 {
++	struct qmi_response_type_v01 resp;
++	u8 size_valid;
++	u32 size;
++};
++
++/* Message structure definitions defined in "memshare_qmi_msg.c" */
++extern struct qmi_elem_info mem_alloc_req_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_alloc_resp_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_free_req_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_free_resp_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_alloc_generic_req_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_alloc_generic_resp_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_free_generic_req_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_free_generic_resp_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_query_size_req_msg_data_v01_ei[];
++extern struct qmi_elem_info mem_query_size_resp_msg_data_v01_ei[];
++
++#endif
+diff --git a/drivers/usb/gadget/configfs.c b/drivers/usb/gadget/configfs.c
+index 4c89f7629..4864592de 100644
+--- a/drivers/usb/gadget/configfs.c
++++ b/drivers/usb/gadget/configfs.c
+@@ -286,10 +286,12 @@ static ssize_t gadget_dev_desc_UDC_store(struct config_item *item,
+ 
+ 	mutex_lock(&gi->lock);
+ 
+-	if (!strlen(name)) {
++	if (!strlen(name) || !strcmp(name, "none")) {
+ 		ret = unregister_gadget(gi);
+-		if (ret)
++		if (ret && ret != -ENODEV)
+ 			goto err;
++		if (ret == -ENODEV)
++			ret = 0;
+ 		kfree(name);
+ 	} else {
+ 		if (gi->composite.gadget_driver.udc_name) {
+diff --git a/drivers/usb/gadget/function/u_serial.c b/drivers/usb/gadget/function/u_serial.c
+index 4925c8743..ea17fca6c 100644
+--- a/drivers/usb/gadget/function/u_serial.c
++++ b/drivers/usb/gadget/function/u_serial.c
+@@ -80,7 +80,7 @@
+  */
+ #define QUEUE_SIZE		16
+ #define WRITE_BUF_SIZE		8192		/* TX only */
+-#define GS_CONSOLE_BUF_SIZE	8192
++#define GS_CONSOLE_BUF_SIZE	262144
+ 
+ /* Prevents race conditions while accessing gser->ioport */
+ static DEFINE_SPINLOCK(serial_port_lock);
+diff --git a/include/dt-bindings/soc/qcom,memshare.h b/include/dt-bindings/soc/qcom,memshare.h
+new file mode 100644
+index 000000000..4cef1ef75
+--- /dev/null
++++ b/include/dt-bindings/soc/qcom,memshare.h
+@@ -0,0 +1,10 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++
++#ifndef __DT_QCOM_MEMSHARE_H__
++#define __DT_QCOM_MEMSHARE_H__
++
++#define MEMSHARE_PROC_MPSS_V01 0
++#define MEMSHARE_PROC_ADSP_V01 1
++#define MEMSHARE_PROC_WCNSS_V01 2
++
++#endif /* __DT_QCOM_MEMSHARE_H__ */
+diff --git a/include/dt-bindings/sound/qcom,q6voice.h b/include/dt-bindings/sound/qcom,q6voice.h
+new file mode 100644
+index 000000000..fe5aa3a3f
+--- /dev/null
++++ b/include/dt-bindings/sound/qcom,q6voice.h
+@@ -0,0 +1,7 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef __DT_BINDINGS_Q6_VOICE_H__
++#define __DT_BINDINGS_Q6_VOICE_H__
++
++#define	CS_VOICE        0
++
++#endif /* __DT_BINDINGS_Q6_VOICE_H__ */
+diff --git a/include/linux/firmware/qcom/qcom_scm.h b/include/linux/firmware/qcom/qcom_scm.h
+index 0c091a3f6..e517afdf7 100644
+--- a/include/linux/firmware/qcom/qcom_scm.h
++++ b/include/linux/firmware/qcom/qcom_scm.h
+@@ -62,6 +62,7 @@ enum qcom_scm_ice_cipher {
+ extern bool qcom_scm_is_available(void);
+ 
+ extern int qcom_scm_set_cold_boot_addr(void *entry);
++extern int qcom_scm_set_cold_boot_addr_aarch64(void *entry);
+ extern int qcom_scm_set_warm_boot_addr(void *entry);
+ extern void qcom_scm_cpu_power_down(u32 flags);
+ extern int qcom_scm_set_remote_state(u32 state, u32 id);
+diff --git a/include/trace/events/mmflags.h b/include/trace/events/mmflags.h
+index 5078d1dfc..c97f93fba 100644
+--- a/include/trace/events/mmflags.h
++++ b/include/trace/events/mmflags.h
+@@ -139,8 +139,8 @@ IF_HAVE_PG_IDLE(idle)							\
+ IF_HAVE_PG_IDLE(young)							\
+ IF_HAVE_PG_ARCH_X(arch_2)						\
+ IF_HAVE_PG_ARCH_X(arch_3)						\
+-IF_HAVE_PG_ARCH_X(xpm_readonly)						\
+-IF_HAVE_PG_ARCH_X(xpm_writetainted)
++IF_HAVE_PG_XPM_INTEGRITY(xpm_readonly)					\
++IF_HAVE_PG_XPM_INTEGRITY(xpm_writetainted)
+ 
+ #define show_page_flags(flags)						\
+ 	(flags) ? __print_flags(flags, "|",				\
+diff --git a/include/trace/events/platform_trace_event.h b/include/trace/events/platform_trace_event.h
+new file mode 100644
+index 000000000..23a87130e
+--- /dev/null
++++ b/include/trace/events/platform_trace_event.h
+@@ -0,0 +1,30 @@
++/* SPDX-License-Identifier: GPL-2.0-or-later */
++#undef TRACE_SYSTEM
++#define TRACE_SYSTEM platform_trace_event
++
++#if !defined(_TRACE_PLATFORM_TRACE_EVENT_H) || defined(TRACE_HEADER_MULTI_READ)
++#define _TRACE_PLATFORM_TRACE_EVENT_H
++
++#include <linux/tracepoint.h>
++
++TRACE_EVENT(platfrom_trace_record_messages,
++    TP_PROTO(
++        const char *buf
++    ),
++
++    TP_ARGS(buf),
++
++    TP_STRUCT__entry(
++        __string(msg, buf)
++    ),
++
++    TP_fast_assign(
++        __assign_str(msg, buf)
++    ),
++
++    TP_printk("platform trace info msg='%s'", __get_str(msg))
++);
++#endif /* _TRACE_PLATFORM_TRACE_EVENT_H */
++
++/* This part must be outside protection */
++#include <trace/define_trace.h>
+diff --git a/scripts/Makefile.clang b/scripts/Makefile.clang
+index 6c23c6af7..355b10611 100644
+--- a/scripts/Makefile.clang
++++ b/scripts/Makefile.clang
+@@ -34,6 +34,6 @@ endif
+ CLANG_FLAGS	+= -Werror=unknown-warning-option
+ CLANG_FLAGS	+= -Werror=ignored-optimization-argument
+ CLANG_FLAGS	+= -Werror=option-ignored
+-CLANG_FLAGS	+= -Werror=unused-command-line-argument
++CLANG_FLAGS	+= -Wno-unused-command-line-argument
+ KBUILD_CPPFLAGS	+= $(CLANG_FLAGS)
+ export CLANG_FLAGS
+diff --git a/scripts/ohos-check-dir.sh b/scripts/ohos-check-dir.sh
+new file mode 100755
+index 000000000..2833618f9
+--- /dev/null
++++ b/scripts/ohos-check-dir.sh
+@@ -0,0 +1,8 @@
++#! /bin/bash
++# SPDX-License-Identifier: GPL-2.0
++
++if [ -d "$1" ]; then
++    exit 0
++fi
++
++exit 1
+diff --git a/sound/soc/qcom/Kconfig b/sound/soc/qcom/Kconfig
+index e7b00d1d9..c8356f99d 100644
+--- a/sound/soc/qcom/Kconfig
++++ b/sound/soc/qcom/Kconfig
+@@ -140,6 +140,14 @@ config SND_SOC_QDSP6
+ 	 audio drivers. This includes q6asm, q6adm,
+ 	 q6afe interfaces to DSP using apr.
+ 
++config SND_SOC_QDSP6_Q6VOICE_DAI
++	tristate
++
++config SND_SOC_QDSP6_Q6VOICE
++	tristate "QDSP6 Q6Voice audio driver"
++	depends on SND_SOC_QDSP6
++	select SND_SOC_QDSP6_Q6VOICE_DAI
++
+ config SND_SOC_MSM8996
+ 	tristate "SoC Machine driver for MSM8996 and APQ8096 boards"
+ 	depends on QCOM_APR
+diff --git a/sound/soc/qcom/qdsp6/Makefile b/sound/soc/qcom/qdsp6/Makefile
+index 3963bf234..d06efae32 100644
+--- a/sound/soc/qcom/qdsp6/Makefile
++++ b/sound/soc/qcom/qdsp6/Makefile
+@@ -11,6 +11,12 @@ obj-$(CONFIG_SND_SOC_QDSP6_ADM) += q6adm.o
+ obj-$(CONFIG_SND_SOC_QDSP6_ROUTING) += q6routing.o
+ obj-$(CONFIG_SND_SOC_QDSP6_ASM) += q6asm.o
+ obj-$(CONFIG_SND_SOC_QDSP6_ASM_DAI) += q6asm-dai.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE) += q6voice-common.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE) += q6mvm.o q6voice-common.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE) += q6cvp.o q6mvm.o q6voice-common.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE) += q6cvp.o q6cvs.o q6mvm.o q6voice-common.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE) += q6voice.o
++obj-$(CONFIG_SND_SOC_QDSP6_Q6VOICE_DAI) += q6voice-dai.o
+ 
+ obj-$(CONFIG_SND_SOC_QDSP6_APM) += snd-q6apm.o
+ obj-$(CONFIG_SND_SOC_QDSP6_APM_DAI) += q6apm-dai.o
+diff --git a/sound/soc/qcom/qdsp6/q6cvp.c b/sound/soc/qcom/qdsp6/q6cvp.c
+new file mode 100644
+index 000000000..3549d3f14
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6cvp.c
+@@ -0,0 +1,153 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2012-2017, The Linux Foundation. All rights reserved.
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/soc/qcom/apr.h>
++#include "q6cvp.h"
++#include "q6voice-common.h"
++
++#define VSS_IVOCPROC_DIRECTION_RX	0
++#define VSS_IVOCPROC_DIRECTION_TX	1
++#define VSS_IVOCPROC_DIRECTION_RX_TX	2
++
++#define VSS_IVOCPROC_PORT_ID_NONE	0xFFFF
++
++#define VSS_IVOCPROC_TOPOLOGY_ID_NONE			0x00010F70
++#define VSS_IVOCPROC_TOPOLOGY_ID_TX_SM_ECNS		0x00010F71
++#define VSS_IVOCPROC_TOPOLOGY_ID_TX_DM_FLUENCE		0x00010F72
++
++#define VSS_IVOCPROC_TOPOLOGY_ID_RX_DEFAULT		0x00010F77
++
++#define VSS_IVOCPROC_VOCPROC_MODE_EC_INT_MIXING		0x00010F7C
++#define VSS_IVOCPROC_VOCPROC_MODE_EC_EXT_MIXING		0x00010F7D
++
++#define VSS_ICOMMON_CAL_NETWORK_ID_NONE			0x0001135E
++
++#define VSS_IVOCPROC_CMD_ENABLE				0x000100C6
++#define VSS_IVOCPROC_CMD_DISABLE			0x000110E1
++
++#define VSS_IVOCPROC_CMD_CREATE_FULL_CONTROL_SESSION_V2	0x000112BF
++
++struct vss_ivocproc_cmd_create_full_control_session_v2_cmd {
++	struct apr_hdr hdr;
++
++	/*
++	 * Vocproc direction. The supported values:
++	 * VSS_IVOCPROC_DIRECTION_RX
++	 * VSS_IVOCPROC_DIRECTION_TX
++	 * VSS_IVOCPROC_DIRECTION_RX_TX
++	 */
++	u16 direction;
++
++	/*
++	 * Tx device port ID to which the vocproc connects. If a port ID is
++	 * not being supplied, set this to #VSS_IVOCPROC_PORT_ID_NONE.
++	 */
++	u16 tx_port_id;
++
++	/*
++	 * Tx path topology ID. If a topology ID is not being supplied, set
++	 * this to #VSS_IVOCPROC_TOPOLOGY_ID_NONE.
++	 */
++	u32 tx_topology_id;
++
++	/*
++	 * Rx device port ID to which the vocproc connects. If a port ID is
++	 * not being supplied, set this to #VSS_IVOCPROC_PORT_ID_NONE.
++	 */
++	u16 rx_port_id;
++
++	/*
++	 * Rx path topology ID. If a topology ID is not being supplied, set
++	 * this to #VSS_IVOCPROC_TOPOLOGY_ID_NONE.
++	 */
++	u32 rx_topology_id;
++
++	/* Voice calibration profile ID. */
++	u32 profile_id;
++
++	/*
++	 * Vocproc mode. The supported values:
++	 * VSS_IVOCPROC_VOCPROC_MODE_EC_INT_MIXING
++	 * VSS_IVOCPROC_VOCPROC_MODE_EC_EXT_MIXING
++	 */
++	u32 vocproc_mode;
++
++	/*
++	 * Port ID to which the vocproc connects for receiving echo
++	 * cancellation reference signal. If a port ID is not being supplied,
++	 * set this to #VSS_IVOCPROC_PORT_ID_NONE. This parameter value is
++	 * ignored when the vocproc_mode parameter is set to
++	 * VSS_IVOCPROC_VOCPROC_MODE_EC_INT_MIXING.
++	 */
++	u16 ec_ref_port_id;
++
++	/*
++	 * Session name string used to identify a session that can be shared
++	 * with passive controllers (optional).
++	 */
++	char name[20];
++} __packed;
++
++struct q6voice_session *q6cvp_session_create(enum q6voice_path_type path,
++					     u16 tx_port, u16 rx_port)
++{
++	struct vss_ivocproc_cmd_create_full_control_session_v2_cmd cmd;
++
++	cmd.hdr.pkt_size = sizeof(cmd);
++	cmd.hdr.opcode = VSS_IVOCPROC_CMD_CREATE_FULL_CONTROL_SESSION_V2;
++
++	/* TODO: Implement calibration */
++	cmd.tx_topology_id = VSS_IVOCPROC_TOPOLOGY_ID_TX_SM_ECNS;
++	cmd.rx_topology_id = VSS_IVOCPROC_TOPOLOGY_ID_RX_DEFAULT;
++
++	cmd.direction = VSS_IVOCPROC_DIRECTION_RX_TX;
++	cmd.tx_port_id = tx_port;
++	cmd.rx_port_id = rx_port;
++	cmd.profile_id = VSS_ICOMMON_CAL_NETWORK_ID_NONE;
++	cmd.vocproc_mode = VSS_IVOCPROC_VOCPROC_MODE_EC_INT_MIXING;
++	cmd.ec_ref_port_id = VSS_IVOCPROC_PORT_ID_NONE;
++
++	return q6voice_session_create(Q6VOICE_SERVICE_CVP, path, &cmd.hdr);
++}
++EXPORT_SYMBOL_GPL(q6cvp_session_create);
++
++int q6cvp_enable(struct q6voice_session *cvp, bool state)
++{
++	struct apr_pkt cmd;
++
++	cmd.hdr.pkt_size = APR_HDR_SIZE;
++	cmd.hdr.opcode = state ? VSS_IVOCPROC_CMD_ENABLE : VSS_IVOCPROC_CMD_DISABLE;
++
++	return q6voice_common_send(cvp, &cmd.hdr);
++}
++EXPORT_SYMBOL_GPL(q6cvp_enable);
++
++static int q6cvp_probe(struct apr_device *adev)
++{
++	return q6voice_common_probe(adev, Q6VOICE_SERVICE_CVP);
++}
++
++static const struct of_device_id q6cvp_device_id[]  = {
++	{ .compatible = "qcom,q6cvp" },
++	{},
++};
++MODULE_DEVICE_TABLE(of, q6cvp_device_id);
++
++static struct apr_driver qcom_q6cvp_driver = {
++	.probe = q6cvp_probe,
++	.remove = q6voice_common_remove,
++	.callback = q6voice_common_callback,
++	.driver = {
++		.name = "qcom-q6cvp",
++		.of_match_table = of_match_ptr(q6cvp_device_id),
++	},
++};
++
++module_apr_driver(qcom_q6cvp_driver);
++
++MODULE_AUTHOR("Stephan Gerhold <stephan@gerhold.net>");
++MODULE_DESCRIPTION("Q6 Core Voice Processor");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6cvp.h b/sound/soc/qcom/qdsp6/q6cvp.h
+new file mode 100644
+index 000000000..2381a3cfe
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6cvp.h
+@@ -0,0 +1,13 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _Q6_CVP_H
++#define _Q6_CVP_H
++
++#include "q6voice.h"
++
++struct q6voice_session;
++
++struct q6voice_session *q6cvp_session_create(enum q6voice_path_type path,
++					     u16 tx_port, u16 rx_port);
++int q6cvp_enable(struct q6voice_session *cvp, bool enable);
++
++#endif /*_Q6_CVP_H */
+diff --git a/sound/soc/qcom/qdsp6/q6cvs.c b/sound/soc/qcom/qdsp6/q6cvs.c
+new file mode 100644
+index 000000000..440715870
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6cvs.c
+@@ -0,0 +1,36 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2012-2017, The Linux Foundation. All rights reserved.
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/soc/qcom/apr.h>
++#include "q6cvs.h"
++#include "q6voice-common.h"
++
++static int q6cvs_probe(struct apr_device *adev)
++{
++	return q6voice_common_probe(adev, Q6VOICE_SERVICE_CVS);
++}
++
++static const struct of_device_id q6cvs_device_id[]  = {
++	{ .compatible = "qcom,q6cvs" },
++	{},
++};
++MODULE_DEVICE_TABLE(of, q6cvs_device_id);
++
++static struct apr_driver qcom_q6cvs_driver = {
++	.probe = q6cvs_probe,
++	.remove = q6voice_common_remove,
++	.callback = q6voice_common_callback,
++	.driver = {
++		.name = "qcom-q6cvs",
++		.of_match_table = of_match_ptr(q6cvs_device_id),
++	},
++};
++
++module_apr_driver(qcom_q6cvs_driver);
++
++MODULE_AUTHOR("Stephan Gerhold <stephan@gerhold.net>");
++MODULE_DESCRIPTION("Q6 Core Voice Stream");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6cvs.h b/sound/soc/qcom/qdsp6/q6cvs.h
+new file mode 100644
+index 000000000..5c204682c
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6cvs.h
+@@ -0,0 +1,9 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _Q6_CVS_H
++#define _Q6_CVS_H
++
++#include "q6voice.h"
++
++struct q6voice_session;
++
++#endif /*_Q6_CVS_H */
+diff --git a/sound/soc/qcom/qdsp6/q6mvm.c b/sound/soc/qcom/qdsp6/q6mvm.c
+new file mode 100644
+index 000000000..8240a7270
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6mvm.c
+@@ -0,0 +1,160 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2012-2017, The Linux Foundation. All rights reserved.
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/module.h>
++#include <linux/of.h>
++#include <linux/of_platform.h>
++#include <linux/soc/qcom/apr.h>
++#include "q6mvm.h"
++#include "q6voice-common.h"
++
++#define VSS_IMVM_CMD_CREATE_PASSIVE_CONTROL_SESSION	0x000110FF
++
++struct vss_imvm_cmd_create_control_session_cmd {
++	struct apr_hdr hdr;
++
++	/* A variable-sized stream name. */
++	char name[20];
++} __packed;
++
++#define VSS_IMVM_CMD_SET_POLICY_DUAL_CONTROL		0x00011327
++
++/* This command is required to let MVM know who is in control of session. */
++struct vss_imvm_cmd_set_policy_dual_control_cmd {
++	struct apr_hdr hdr;
++
++	/* Set to TRUE to enable modem state machine control */
++	bool enable;
++} __packed;
++
++#define VSS_IMVM_CMD_ATTACH_VOCPROC			0x0001123E
++#define VSS_IMVM_CMD_DETACH_VOCPROC			0x0001123F
++
++/*
++ * Attach/detach a vocproc to the MVM.
++ * The MVM will symmetrically connect/disconnect this vocproc
++ * to/from all the streams currently attached to it.
++ */
++struct vss_imvm_cmd_attach_vocproc_cmd {
++	struct apr_hdr hdr;
++
++	/* Handle of vocproc being attached. */
++	u16 handle;
++} __packed;
++
++#define VSS_IMVM_CMD_START_VOICE			0x00011190
++#define VSS_IMVM_CMD_STOP_VOICE				0x00011192
++
++static inline const char *q6mvm_session_name(enum q6voice_path_type path)
++{
++	switch (path) {
++	case Q6VOICE_PATH_VOICE:
++		return "default modem voice";
++	default:
++		return NULL;
++	}
++}
++
++static int q6mvm_set_dual_control(struct q6voice_session *mvm)
++{
++	struct vss_imvm_cmd_set_policy_dual_control_cmd cmd;
++
++	cmd.hdr.pkt_size = sizeof(cmd);
++	cmd.hdr.opcode = VSS_IMVM_CMD_SET_POLICY_DUAL_CONTROL;
++
++	cmd.enable = true;
++
++	return q6voice_common_send(mvm, &cmd.hdr);
++}
++
++struct q6voice_session *q6mvm_session_create(enum q6voice_path_type path)
++{
++	struct vss_imvm_cmd_create_control_session_cmd cmd;
++	struct q6voice_session *mvm;
++	const char *session_name;
++	int ret;
++
++	cmd.hdr.pkt_size = sizeof(cmd);
++	cmd.hdr.opcode = VSS_IMVM_CMD_CREATE_PASSIVE_CONTROL_SESSION;
++
++	session_name = q6mvm_session_name(path);
++	if (session_name)
++		strlcpy(cmd.name, session_name, sizeof(cmd.name));
++
++	mvm = q6voice_session_create(Q6VOICE_SERVICE_MVM, path, &cmd.hdr);
++	if (IS_ERR(mvm))
++		return mvm;
++
++	ret = q6mvm_set_dual_control(mvm);
++	if (ret) {
++		dev_err(mvm->dev, "failed to set dual control: %d\n", ret);
++		q6voice_session_release(mvm);
++		return ERR_PTR(ret);
++	}
++
++	return mvm;
++}
++EXPORT_SYMBOL_GPL(q6mvm_session_create);
++
++int q6mvm_attach(struct q6voice_session *mvm, struct q6voice_session *cvp,
++		 bool state)
++{
++	struct vss_imvm_cmd_attach_vocproc_cmd cmd;
++
++	cmd.hdr.pkt_size = sizeof(cmd);
++	cmd.hdr.opcode = state ? VSS_IMVM_CMD_ATTACH_VOCPROC : VSS_IMVM_CMD_DETACH_VOCPROC;
++
++	cmd.handle = cvp->handle;
++
++	return q6voice_common_send(mvm, &cmd.hdr);
++}
++EXPORT_SYMBOL_GPL(q6mvm_attach);
++
++int q6mvm_start(struct q6voice_session *mvm, bool state)
++{
++	struct apr_pkt cmd;
++
++	cmd.hdr.pkt_size = APR_HDR_SIZE;
++	cmd.hdr.opcode = state ? VSS_IMVM_CMD_START_VOICE : VSS_IMVM_CMD_STOP_VOICE;
++
++	return q6voice_common_send(mvm, &cmd.hdr);
++}
++EXPORT_SYMBOL_GPL(q6mvm_start);
++
++static int q6mvm_probe(struct apr_device *adev)
++{
++	int ret;
++
++	ret = q6voice_common_probe(adev, Q6VOICE_SERVICE_MVM);
++	if (ret)
++		return ret;
++
++	return of_platform_populate(adev->dev.of_node, NULL, NULL, &adev->dev);
++}
++
++static void q6mvm_remove(struct apr_device *adev)
++{
++	of_platform_depopulate(&adev->dev);
++	q6voice_common_remove(adev);
++}
++
++static const struct of_device_id q6mvm_device_id[]  = {
++	{ .compatible = "qcom,q6mvm" },
++	{},
++};
++MODULE_DEVICE_TABLE(of, q6mvm_device_id);
++
++static struct apr_driver qcom_q6mvm_driver = {
++	.probe = q6mvm_probe,
++	.remove = q6mvm_remove,
++	.callback = q6voice_common_callback,
++	.driver = {
++		.name = "qcom-q6mvm",
++		.of_match_table = of_match_ptr(q6mvm_device_id),
++	},
++};
++
++module_apr_driver(qcom_q6mvm_driver);
++MODULE_DESCRIPTION("Q6 Multimode Voice Manager");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6mvm.h b/sound/soc/qcom/qdsp6/q6mvm.h
+new file mode 100644
+index 000000000..51279eddb
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6mvm.h
+@@ -0,0 +1,15 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _Q6_MVM_H
++#define _Q6_MVM_H
++
++#include "q6voice.h"
++
++struct q6voice_session;
++
++struct q6voice_session *q6mvm_session_create(enum q6voice_path_type path);
++
++int q6mvm_attach(struct q6voice_session *mvm, struct q6voice_session *cvp,
++		 bool state);
++int q6mvm_start(struct q6voice_session *mvm, bool state);
++
++#endif /*_Q6_MVM_H */
+diff --git a/sound/soc/qcom/qdsp6/q6voice-common.c b/sound/soc/qcom/qdsp6/q6voice-common.c
+new file mode 100644
+index 000000000..f821d619e
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6voice-common.c
+@@ -0,0 +1,272 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/module.h>
++#include <linux/slab.h>
++#include <linux/spinlock.h>
++#include <linux/soc/qcom/apr.h>
++#include "q6voice-common.h"
++
++#define APRV2_IBASIC_CMD_DESTROY_SESSION	0x0001003C
++
++#define TIMEOUT_MS	300
++
++struct q6voice_service {
++	struct apr_device *adev;
++	enum q6voice_service_type type;
++
++	/* Protect sessions array */
++	spinlock_t lock;
++	struct q6voice_session *sessions[Q6VOICE_PATH_COUNT];
++};
++
++/* Protect q6voice_services */
++static DEFINE_SPINLOCK(q6voice_services_lock);
++static struct q6voice_service *q6voice_services[Q6VOICE_SERVICE_COUNT] = {0};
++
++int q6voice_common_probe(struct apr_device *adev, enum q6voice_service_type type)
++{
++	struct device *dev = &adev->dev;
++	struct q6voice_service *svc, *current_svc;
++	unsigned long flags;
++
++	if (type >= Q6VOICE_SERVICE_COUNT)
++		return -EINVAL;
++
++	svc = devm_kzalloc(dev, sizeof(*svc), GFP_KERNEL);
++	if (!svc)
++		return -ENOMEM;
++
++	svc->adev = adev;
++	svc->type = type;
++	spin_lock_init(&svc->lock);
++
++	dev_set_drvdata(dev, svc);
++
++	spin_lock_irqsave(&q6voice_services_lock, flags);
++	current_svc = q6voice_services[type];
++	if (!current_svc)
++		q6voice_services[type] = svc;
++	spin_unlock_irqrestore(&q6voice_services_lock, flags);
++
++	return current_svc ? -EEXIST : 0;
++}
++EXPORT_SYMBOL_GPL(q6voice_common_probe);
++
++void q6voice_common_remove(struct apr_device *adev)
++{
++	struct q6voice_service *svc = dev_get_drvdata(&adev->dev);
++	enum q6voice_service_type type = svc->type;
++	unsigned long flags;
++
++	spin_lock_irqsave(&q6voice_services_lock, flags);
++	if (q6voice_services[type] == svc)
++		q6voice_services[type] = NULL;
++	spin_unlock_irqrestore(&q6voice_services_lock, flags);
++
++	/* TODO: Should probably free up sessions here??? */
++}
++EXPORT_SYMBOL_GPL(q6voice_common_remove);
++
++static void q6voice_session_free(struct kref *ref)
++{
++	struct q6voice_session *s = container_of(ref, struct q6voice_session,
++						 refcount);
++
++	kfree(s);
++}
++
++static int q6voice_session_destroy(struct q6voice_session *s)
++{
++	struct apr_pkt cmd;
++
++	cmd.hdr.pkt_size = APR_HDR_SIZE;
++	cmd.hdr.opcode = APRV2_IBASIC_CMD_DESTROY_SESSION;
++
++	return q6voice_common_send(s, &cmd.hdr);
++}
++
++void q6voice_session_release(struct q6voice_session *s)
++{
++	struct q6voice_service *svc = s->svc;
++	unsigned long flags;
++
++	if (s->handle)
++		q6voice_session_destroy(s);
++
++	spin_lock_irqsave(&svc->lock, flags);
++	if (svc->sessions[s->port] == s)
++		svc->sessions[s->port] = NULL;
++	spin_unlock_irqrestore(&svc->lock, flags);
++
++	kref_put(&s->refcount, q6voice_session_free);
++}
++EXPORT_SYMBOL_GPL(q6voice_session_release);
++
++struct q6voice_session *
++q6voice_session_create(enum q6voice_service_type type,
++		       enum q6voice_path_type path, struct apr_hdr *hdr)
++{
++	struct q6voice_service *svc;
++	struct q6voice_session *s;
++	unsigned long flags;
++	int ret;
++
++	spin_lock_irqsave(&q6voice_services_lock, flags);
++	svc = q6voice_services[type];
++	spin_unlock_irqrestore(&q6voice_services_lock, flags);
++	if (!svc)
++		return ERR_PTR(-ENODEV);
++
++	s = kzalloc(sizeof(*s), GFP_KERNEL);
++	if (!s)
++		return ERR_PTR(-ENOMEM);
++
++	s->dev = &svc->adev->dev;
++	s->svc = svc;
++	s->port = path;
++
++	kref_init(&s->refcount);
++	spin_lock_init(&s->lock);
++	init_waitqueue_head(&s->wait);
++
++	spin_lock_irqsave(&svc->lock, flags);
++	if (svc->sessions[path]) {
++		spin_unlock_irqrestore(&svc->lock, flags);
++		kfree(s);
++		return ERR_PTR(-EBUSY);
++	}
++	svc->sessions[path] = s;
++	spin_unlock_irqrestore(&svc->lock, flags);
++
++	dev_dbg(s->dev, "create session\n");
++
++	ret = q6voice_common_send(s, hdr);
++	if (ret)
++		goto err;
++
++	if (!s->handle) {
++		dev_warn(s->dev, "failed to receive handle\n");
++		ret = -EIO;
++		goto err;
++	}
++
++	dev_dbg(s->dev, "handle: %d\n", s->handle);
++
++	return s;
++
++err:
++	q6voice_session_release(s);
++	return ERR_PTR(ret);
++}
++EXPORT_SYMBOL_GPL(q6voice_session_create);
++
++static void q6voice_session_callback(struct q6voice_session *s,
++				     struct apr_resp_pkt *data)
++{
++	struct aprv2_ibasic_rsp_result_t *result = data->payload;
++	unsigned long flags;
++
++	if (data->hdr.opcode != APR_BASIC_RSP_RESULT)
++		return; /* Not handled here */
++
++	dev_dbg(s->dev, "basic result: opcode %#x, status: %#x\n",
++		result->opcode, result->status);
++
++	spin_lock_irqsave(&s->lock, flags);
++	if (result->opcode != s->expected_opcode) {
++		spin_unlock_irqrestore(&s->lock, flags);
++		dev_warn(s->dev, "unexpected reply for opcode %#x (status: %#x)\n",
++			 result->opcode, result->status);
++		return;
++	}
++
++	if (!s->handle) {
++		s->handle = data->hdr.src_port;
++	} else if (s->handle != data->hdr.src_port) {
++		spin_unlock_irqrestore(&s->lock, flags);
++		dev_warn(s->dev, "unexpected reply for session %#x (!= %#x)\n",
++			 data->hdr.src_port, s->handle);
++		return;
++	}
++
++	s->result = result->status;
++	s->expected_opcode = 0;
++	spin_unlock_irqrestore(&s->lock, flags);
++
++	wake_up(&s->wait);
++}
++
++int q6voice_common_callback(struct apr_device *adev, struct apr_resp_pkt *data)
++{
++	struct device *dev = &adev->dev;
++	struct q6voice_service *v = dev_get_drvdata(dev);
++	struct q6voice_session *s;
++	unsigned long flags;
++
++	dev_dbg(dev, "callback: %#x\n", data->hdr.opcode);
++
++	if (data->hdr.dest_port >= Q6VOICE_PATH_COUNT) {
++		dev_warn(dev, "callback() called for unhandled/invalid path: %d\n",
++			 data->hdr.dest_port);
++		return 0;
++	}
++
++	spin_lock_irqsave(&v->lock, flags);
++	s = v->sessions[data->hdr.dest_port];
++	if (s)
++		kref_get(&s->refcount);
++	spin_unlock_irqrestore(&v->lock, flags);
++
++	if (s) {
++		q6voice_session_callback(s, data);
++		kref_put(&s->refcount, q6voice_session_free);
++	} else {
++		dev_warn(dev, "callback() called for inactive path: %d\n",
++			 data->hdr.dest_port);
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL_GPL(q6voice_common_callback);
++
++int q6voice_common_send(struct q6voice_session *s, struct apr_hdr *hdr)
++{
++	unsigned long flags;
++	int ret;
++
++	hdr->hdr_field = APR_HDR_FIELD(APR_MSG_TYPE_SEQ_CMD,
++				       APR_HDR_LEN(APR_HDR_SIZE), APR_PKT_VER);
++	hdr->src_port = s->port;
++	hdr->dest_port = s->handle;
++	hdr->token = 0;
++
++	spin_lock_irqsave(&s->lock, flags);
++	s->expected_opcode = hdr->opcode;
++	s->result = 0;
++	spin_unlock_irqrestore(&s->lock, flags);
++
++	ret = apr_send_pkt(s->svc->adev, (struct apr_pkt *)hdr);
++	if (ret < 0)
++		return ret;
++
++	ret = wait_event_timeout(s->wait, (s->expected_opcode == 0),
++				 msecs_to_jiffies(TIMEOUT_MS));
++	if (!ret) {
++		s->expected_opcode = 0;
++		return -ETIMEDOUT;
++	}
++
++	if (s->result > 0) {
++		dev_err(s->dev, "command %#x failed with error %d\n",
++			hdr->opcode, s->result);
++		return -EIO;
++	}
++
++	return 0;
++}
++EXPORT_SYMBOL_GPL(q6voice_common_send);
++
++MODULE_AUTHOR("Stephan Gerhold <stephan@gerhold.net>");
++MODULE_DESCRIPTION("Q6Voice common session management");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6voice-common.h b/sound/soc/qcom/qdsp6/q6voice-common.h
+new file mode 100644
+index 000000000..6fb3c9560
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6voice-common.h
+@@ -0,0 +1,44 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _Q6_VOICE_COMMON_H
++#define _Q6_VOICE_COMMON_H
++
++#include <linux/soc/qcom/apr.h>
++#include "q6voice.h"
++
++enum q6voice_service_type {
++	Q6VOICE_SERVICE_MVM,
++	Q6VOICE_SERVICE_CVP,
++	Q6VOICE_SERVICE_CVS,
++	Q6VOICE_SERVICE_COUNT
++};
++
++struct q6voice_service;
++
++struct q6voice_session {
++	struct device *dev;
++	struct q6voice_service *svc;
++	struct kref refcount;
++
++	u16 port;
++	u16 handle;
++
++	wait_queue_head_t wait;
++
++	/* Protect expected_opcode and result */
++	spinlock_t lock;
++	u32 expected_opcode;
++	u32 result;
++};
++
++int q6voice_common_probe(struct apr_device *adev, enum q6voice_service_type type);
++void q6voice_common_remove(struct apr_device *adev);
++
++int q6voice_common_callback(struct apr_device *adev, struct apr_resp_pkt *data);
++int q6voice_common_send(struct q6voice_session *s, struct apr_hdr *hdr);
++
++struct q6voice_session *q6voice_session_create(enum q6voice_service_type type,
++					       enum q6voice_path_type path,
++					       struct apr_hdr *hdr);
++void q6voice_session_release(struct q6voice_session *s);
++
++#endif /*_Q6_VOICE_COMMON_H */
+diff --git a/sound/soc/qcom/qdsp6/q6voice-dai.c b/sound/soc/qcom/qdsp6/q6voice-dai.c
+new file mode 100644
+index 000000000..f3ae9d75f
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6voice-dai.c
+@@ -0,0 +1,256 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2012-2017, The Linux Foundation. All rights reserved.
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/module.h>
++#include <linux/platform_device.h>
++#include <sound/soc.h>
++#include <dt-bindings/sound/qcom,q6afe.h>
++#include <dt-bindings/sound/qcom,q6voice.h>
++#include "q6voice.h"
++
++#define DRV_NAME	"q6voice-dai"
++
++static int q6voice_dai_startup(struct snd_pcm_substream *substream,
++			       struct snd_soc_dai *dai)
++{
++	struct q6voice *v = snd_soc_dai_get_drvdata(dai);
++
++	return q6voice_start(v, Q6VOICE_PATH_VOICE, substream->stream);
++}
++
++static void q6voice_dai_shutdown(struct snd_pcm_substream *substream,
++				 struct snd_soc_dai *dai)
++{
++	struct q6voice *v = snd_soc_dai_get_drvdata(dai);
++
++	q6voice_stop(v, Q6VOICE_PATH_VOICE, substream->stream);
++}
++
++static struct snd_soc_dai_ops q6voice_dai_ops = {
++	.startup = q6voice_dai_startup,
++	.shutdown = q6voice_dai_shutdown,
++};
++
++static struct snd_soc_dai_driver q6voice_dais[] = {
++	{
++		.id = CS_VOICE,
++		.name = "CS-VOICE",
++		/* The constraints here are not really meaningful... */
++		.playback = {
++			.stream_name =	"CS-VOICE Playback",
++			.formats =	SNDRV_PCM_FMTBIT_S16_LE,
++			.rates =	SNDRV_PCM_RATE_8000,
++			.rate_min =	8000,
++			.rate_max =	8000,
++			.channels_min =	1,
++			.channels_max =	1,
++		},
++		.capture = {
++			.stream_name =	"CS-VOICE Capture",
++			.formats =	SNDRV_PCM_FMTBIT_S16_LE,
++			.rates =	SNDRV_PCM_RATE_8000,
++			.rate_min =	8000,
++			.rate_max =	8000,
++			.channels_min =	1,
++			.channels_max =	1,
++		},
++		.ops = &q6voice_dai_ops,
++	},
++};
++
++/* FIXME: Use codec2codec instead */
++static struct snd_pcm_hardware q6voice_dai_hardware = {
++	.info =			SNDRV_PCM_INFO_INTERLEAVED,
++	.buffer_bytes_max =	4096 * 2,
++	.period_bytes_min =	2048,
++	.period_bytes_max =	4096,
++	.periods_min =		2,
++	.periods_max =		4,
++	.fifo_size =		0,
++};
++
++static int q6voice_dai_open(struct snd_soc_component *component,
++			    struct snd_pcm_substream *substream)
++{
++	substream->runtime->hw = q6voice_dai_hardware;
++	return 0;
++}
++
++static int q6voice_get_mixer(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
++{
++	struct snd_soc_dapm_context *dapm = snd_soc_dapm_kcontrol_dapm(kcontrol);
++	struct snd_soc_component *c = snd_soc_dapm_to_component(dapm);
++	struct soc_mixer_control *mc =
++		(struct soc_mixer_control *)kcontrol->private_value;
++	struct q6voice *v = snd_soc_component_get_drvdata(c);
++	bool capture = !!mc->shift;
++
++	ucontrol->value.integer.value[0] =
++		q6voice_get_port(v, Q6VOICE_PATH_VOICE, capture) == mc->reg;
++	return 0;
++}
++
++static int q6voice_put_mixer(struct snd_kcontrol *kcontrol, struct snd_ctl_elem_value *ucontrol)
++{
++	struct snd_soc_dapm_context *dapm = snd_soc_dapm_kcontrol_dapm(kcontrol);
++	struct snd_soc_component *c = snd_soc_dapm_to_component(dapm);
++	struct soc_mixer_control *mc =
++		(struct soc_mixer_control *)kcontrol->private_value;
++	struct q6voice *v = snd_soc_component_get_drvdata(c);
++	bool val = !!ucontrol->value.integer.value[0];
++	bool capture = !!mc->shift;
++
++	if (val)
++		q6voice_set_port(v, Q6VOICE_PATH_VOICE, capture, mc->reg);
++	else if (q6voice_get_port(v, Q6VOICE_PATH_VOICE, capture) == mc->reg)
++		q6voice_set_port(v, Q6VOICE_PATH_VOICE, capture, 0);
++
++	snd_soc_dapm_mixer_update_power(dapm, kcontrol, val, NULL);
++	return 1;
++}
++
++static const struct snd_kcontrol_new voice_tx_mixer_controls[] = {
++	SOC_SINGLE_EXT("PRI_MI2S_TX", PRIMARY_MI2S_TX, 1, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer),
++	SOC_SINGLE_EXT("SEC_MI2S_TX", SECONDARY_MI2S_TX, 1, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer),
++	SOC_SINGLE_EXT("TERT_MI2S_TX", TERTIARY_MI2S_TX, 1, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer),
++	SOC_SINGLE_EXT("QUAT_MI2S_TX", QUATERNARY_MI2S_TX, 1, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer),
++	SOC_SINGLE_EXT("QUIN_MI2S_TX", QUINARY_MI2S_TX, 1, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer),
++};
++
++static const struct snd_kcontrol_new primary_mi2s_rx_mixer_controls[] = {
++	SOC_SINGLE_EXT("CS-Voice", PRIMARY_MI2S_RX, 0, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer)
++};
++
++static const struct snd_kcontrol_new secondary_mi2s_rx_mixer_controls[] = {
++	SOC_SINGLE_EXT("CS-Voice", SECONDARY_MI2S_RX, 0, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer)
++};
++
++static const struct snd_kcontrol_new tertiary_mi2s_rx_mixer_controls[] = {
++	SOC_SINGLE_EXT("CS-Voice", TERTIARY_MI2S_RX, 0, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer)
++};
++
++static const struct snd_kcontrol_new quaternary_mi2s_rx_mixer_controls[] = {
++	SOC_SINGLE_EXT("CS-Voice", QUATERNARY_MI2S_RX, 0, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer)
++};
++
++static const struct snd_kcontrol_new quinary_mi2s_rx_mixer_controls[] = {
++	SOC_SINGLE_EXT("CS-Voice", QUINARY_MI2S_RX, 0, 1, 0,
++		       q6voice_get_mixer, q6voice_put_mixer)
++};
++
++static const struct snd_soc_dapm_widget q6voice_dapm_widgets[] = {
++	SND_SOC_DAPM_AIF_IN("CS-VOICE_DL1", "CS-VOICE Playback", 0, SND_SOC_NOPM, 0, 0),
++	SND_SOC_DAPM_AIF_OUT("CS-VOICE_UL1", "CS-VOICE Capture", 0, SND_SOC_NOPM, 0, 0),
++	SND_SOC_DAPM_MIXER("CS-Voice Capture Mixer", SND_SOC_NOPM, 0, 0,
++			   voice_tx_mixer_controls,
++			   ARRAY_SIZE(voice_tx_mixer_controls)),
++	SND_SOC_DAPM_MIXER("PRI_MI2S_RX Voice Mixer", SND_SOC_NOPM, 0, 0,
++			   primary_mi2s_rx_mixer_controls,
++			   ARRAY_SIZE(primary_mi2s_rx_mixer_controls)),
++	SND_SOC_DAPM_MIXER("SEC_MI2S_RX Voice Mixer", SND_SOC_NOPM, 0, 0,
++			   secondary_mi2s_rx_mixer_controls,
++			   ARRAY_SIZE(secondary_mi2s_rx_mixer_controls)),
++	SND_SOC_DAPM_MIXER("TERT_MI2S_RX Voice Mixer", SND_SOC_NOPM, 0, 0,
++			   tertiary_mi2s_rx_mixer_controls,
++			   ARRAY_SIZE(tertiary_mi2s_rx_mixer_controls)),
++	SND_SOC_DAPM_MIXER("QUAT_MI2S_RX Voice Mixer", SND_SOC_NOPM, 0, 0,
++			   quaternary_mi2s_rx_mixer_controls,
++			   ARRAY_SIZE(quaternary_mi2s_rx_mixer_controls)),
++	SND_SOC_DAPM_MIXER("QUIN_MI2S_RX Voice Mixer", SND_SOC_NOPM, 0, 0,
++			   quinary_mi2s_rx_mixer_controls,
++			   ARRAY_SIZE(quinary_mi2s_rx_mixer_controls)),
++};
++
++static const struct snd_soc_dapm_route q6voice_dapm_routes[] = {
++	{ "CS-Voice Capture Mixer",	"PRI_MI2S_TX",	"PRI_MI2S_TX" },
++	{ "CS-Voice Capture Mixer",	"SEC_MI2S_TX",	"SEC_MI2S_TX" },
++	{ "CS-Voice Capture Mixer",	"TERT_MI2S_TX",	"TERT_MI2S_TX" },
++	{ "CS-Voice Capture Mixer",	"QUAT_MI2S_TX",	"QUAT_MI2S_TX" },
++	{ "CS-Voice Capture Mixer",	"QUIN_MI2S_TX",	"QUIN_MI2S_TX" },
++	{ "CS-VOICE_UL1",		NULL,		"CS-Voice Capture Mixer" },
++
++	{ "PRI_MI2S_RX Voice Mixer",	"CS-Voice",	"CS-VOICE_DL1" },
++	{ "SEC_MI2S_RX Voice Mixer",	"CS-Voice",	"CS-VOICE_DL1" },
++	{ "TERT_MI2S_RX Voice Mixer",	"CS-Voice",	"CS-VOICE_DL1" },
++	{ "QUAT_MI2S_RX Voice Mixer",	"CS-Voice",	"CS-VOICE_DL1" },
++	{ "QUIN_MI2S_RX Voice Mixer",	"CS-Voice",	"CS-VOICE_DL1" },
++	{ "PRI_MI2S_RX",		NULL,		"PRI_MI2S_RX Voice Mixer" },
++	{ "SEC_MI2S_RX",		NULL,		"SEC_MI2S_RX Voice Mixer" },
++	{ "TERT_MI2S_RX",		NULL,		"TERT_MI2S_RX Voice Mixer" },
++	{ "QUAT_MI2S_RX",		NULL,		"QUAT_MI2S_RX Voice Mixer" },
++	{ "QUIN_MI2S_RX",		NULL,		"QUIN_MI2S_RX Voice Mixer" },
++};
++
++static unsigned int q6voice_reg_read(struct snd_soc_component *component,
++				     unsigned int reg)
++{
++	/* default value */
++	return 0;
++}
++
++static int q6voice_reg_write(struct snd_soc_component *component,
++			     unsigned int reg, unsigned int val)
++{
++	/* dummy */
++	return 0;
++}
++
++static const struct snd_soc_component_driver q6voice_dai_component = {
++	.name = DRV_NAME,
++	.open = q6voice_dai_open,
++
++	.dapm_widgets = q6voice_dapm_widgets,
++	.num_dapm_widgets = ARRAY_SIZE(q6voice_dapm_widgets),
++	.dapm_routes = q6voice_dapm_routes,
++	.num_dapm_routes = ARRAY_SIZE(q6voice_dapm_routes),
++	.read = q6voice_reg_read,
++	.write = q6voice_reg_write,
++
++	/* Needs to probe after q6afe */
++	.probe_order = SND_SOC_COMP_ORDER_LATE,
++};
++
++static int q6voice_dai_probe(struct platform_device *pdev)
++{
++	struct device *dev = &pdev->dev;
++	struct q6voice *v;
++
++	v = q6voice_create(dev);
++	if (IS_ERR(v))
++		return PTR_ERR(v);
++
++	dev_set_drvdata(dev, v);
++
++	return devm_snd_soc_register_component(dev, &q6voice_dai_component,
++					       q6voice_dais,
++					       ARRAY_SIZE(q6voice_dais));
++}
++
++static const struct of_device_id q6voice_dai_device_id[] = {
++	{ .compatible = "qcom,q6voice-dais" },
++	{},
++};
++MODULE_DEVICE_TABLE(of, q6voice_dai_device_id);
++
++static struct platform_driver q6voice_dai_platform_driver = {
++	.driver = {
++		.name = "q6voice-dai",
++		.of_match_table = of_match_ptr(q6voice_dai_device_id),
++	},
++	.probe = q6voice_dai_probe,
++};
++module_platform_driver(q6voice_dai_platform_driver);
++
++MODULE_AUTHOR("Stephan Gerhold <stephan@gerhold.net>");
++MODULE_DESCRIPTION("Q6Voice DAI driver");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6voice.c b/sound/soc/qcom/qdsp6/q6voice.c
+new file mode 100644
+index 000000000..d5751905a
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6voice.c
+@@ -0,0 +1,265 @@
++// SPDX-License-Identifier: GPL-2.0
++// Copyright (c) 2012-2017, The Linux Foundation. All rights reserved.
++// Copyright (c) 2020, Stephan Gerhold
++
++#include <linux/device.h>
++#include <linux/module.h>
++#include <linux/mutex.h>
++#include <linux/slab.h>
++#include <linux/spinlock.h>
++#include "q6afe.h"
++#include "q6cvp.h"
++#include "q6cvs.h"
++#include "q6mvm.h"
++#include "q6voice-common.h"
++
++struct q6voice_path_runtime {
++	struct q6voice_session *sessions[Q6VOICE_SERVICE_COUNT];
++	unsigned int started;
++};
++
++struct q6voice_path {
++	struct q6voice *v;
++
++	enum q6voice_path_type type;
++	int tx_port, rx_port;
++	/* Serialize access to voice path session */
++	struct mutex lock;
++	struct q6voice_path_runtime *runtime;
++};
++
++struct q6voice {
++	struct device *dev;
++	struct q6voice_path paths[Q6VOICE_PATH_COUNT];
++};
++
++static int q6voice_path_start(struct q6voice_path *p)
++{
++	struct device *dev = p->v->dev;
++	struct q6voice_session *mvm, *cvp;
++	int ret;
++
++	dev_dbg(dev, "start path %d\n", p->type);
++
++	mvm = p->runtime->sessions[Q6VOICE_SERVICE_MVM];
++	if (!mvm) {
++		mvm = q6mvm_session_create(p->type);
++		if (IS_ERR(mvm))
++			return PTR_ERR(mvm);
++		p->runtime->sessions[Q6VOICE_SERVICE_MVM] = mvm;
++	}
++
++	cvp = p->runtime->sessions[Q6VOICE_SERVICE_CVP];
++	if (!cvp) {
++		cvp = q6cvp_session_create(p->type,
++					   q6afe_get_port_id(p->tx_port),
++					   q6afe_get_port_id(p->rx_port));
++		if (IS_ERR(cvp))
++			return PTR_ERR(cvp);
++		p->runtime->sessions[Q6VOICE_SERVICE_CVP] = cvp;
++	}
++
++	ret = q6cvp_enable(cvp, true);
++	if (ret) {
++		dev_err(dev, "failed to enable cvp: %d\n", ret);
++		goto cvp_err;
++	}
++
++	ret = q6mvm_attach(mvm, cvp, true);
++	if (ret) {
++		dev_err(dev, "failed to attach cvp to mvm: %d\n", ret);
++		goto attach_err;
++	}
++
++	ret = q6mvm_start(mvm, true);
++	if (ret) {
++		dev_err(dev, "failed to start voice: %d\n", ret);
++		goto start_err;
++	}
++
++	return ret;
++
++start_err:
++	q6mvm_start(mvm, false);
++attach_err:
++	q6mvm_attach(mvm, cvp, false);
++cvp_err:
++	q6cvp_enable(cvp, false);
++	return ret;
++}
++
++int q6voice_start(struct q6voice *v, enum q6voice_path_type path, bool capture)
++{
++	struct q6voice_path *p = &v->paths[path];
++	int ret = 0;
++
++	mutex_lock(&p->lock);
++	if (!p->runtime) {
++		p->runtime = kzalloc(sizeof(*p), GFP_KERNEL);
++		if (!p->runtime) {
++			ret = -ENOMEM;
++			goto out;
++		}
++	}
++
++	if (p->runtime->started & BIT(capture)) {
++		ret = -EALREADY;
++		goto out;
++	}
++
++	p->runtime->started |= BIT(capture);
++
++	/* FIXME: For now we only start if both RX/TX are active */
++	if (p->runtime->started != 3)
++		goto out;
++
++	ret = q6voice_path_start(p);
++	if (ret) {
++		p->runtime->started &= ~BIT(capture);
++		dev_err(v->dev, "failed to start path %d: %d\n", path, ret);
++		goto out;
++	}
++
++out:
++	mutex_unlock(&p->lock);
++	return ret;
++}
++EXPORT_SYMBOL_GPL(q6voice_start);
++
++static void q6voice_path_stop(struct q6voice_path *p)
++{
++	struct device *dev = p->v->dev;
++	struct q6voice_session *mvm = p->runtime->sessions[Q6VOICE_SERVICE_MVM];
++	struct q6voice_session *cvp = p->runtime->sessions[Q6VOICE_SERVICE_CVP];
++	int ret;
++
++	dev_dbg(dev, "stop path %d\n", p->type);
++
++	ret = q6mvm_start(mvm, false);
++	if (ret)
++		dev_err(dev, "failed to stop voice: %d\n", ret);
++
++	ret = q6mvm_attach(mvm, cvp, false);
++	if (ret)
++		dev_err(dev, "failed to detach cvp from mvm: %d\n", ret);
++
++	ret = q6cvp_enable(cvp, false);
++	if (ret)
++		dev_err(dev, "failed to disable cvp: %d\n", ret);
++}
++
++static void q6voice_path_destroy(struct q6voice_path *p)
++{
++	struct q6voice_path_runtime *runtime = p->runtime;
++	enum q6voice_service_type svc;
++
++	for (svc = 0; svc < Q6VOICE_SERVICE_COUNT; ++svc) {
++		if (runtime->sessions[svc])
++			q6voice_session_release(runtime->sessions[svc]);
++	}
++
++	p->runtime = NULL;
++	kfree(runtime);
++}
++
++int q6voice_stop(struct q6voice *v, enum q6voice_path_type path, bool capture)
++{
++	struct q6voice_path *p = &v->paths[path];
++	int ret = 0;
++
++	mutex_lock(&p->lock);
++	if (!p->runtime || !(p->runtime->started & BIT(capture)))
++		goto out;
++
++	if (p->runtime->started == 3)
++		q6voice_path_stop(p);
++
++	p->runtime->started &= ~BIT(capture);
++
++	if (p->runtime->started == 0)
++		q6voice_path_destroy(p);
++
++out:
++	mutex_unlock(&p->lock);
++	return ret;
++}
++EXPORT_SYMBOL_GPL(q6voice_stop);
++
++static void q6voice_free(void *data)
++{
++	struct q6voice *v = data;
++	enum q6voice_path_type path;
++
++	for (path = 0; path < Q6VOICE_PATH_COUNT; ++path) {
++		struct q6voice_path *p = &v->paths[path];
++
++		mutex_lock(&p->lock);
++		if (p->runtime) {
++			dev_warn(v->dev,
++				 "q6voice_remove() called while path %d is active\n",
++				 path);
++
++			if (p->runtime->started == 3)
++				q6voice_path_stop(p);
++			q6voice_path_destroy(p);
++		}
++		mutex_unlock(&p->lock);
++		mutex_destroy(&p->lock);
++	}
++}
++
++struct q6voice *q6voice_create(struct device *dev)
++{
++	struct q6voice *v;
++	enum q6voice_path_type path;
++	int ret;
++
++	v = devm_kzalloc(dev, sizeof(*v), GFP_KERNEL);
++	if (!v)
++		return ERR_PTR(-ENOMEM);
++
++	v->dev = dev;
++
++	for (path = 0; path < Q6VOICE_PATH_COUNT; ++path) {
++		struct q6voice_path *p = &v->paths[path];
++
++		p->v = v;
++		p->type = path;
++		mutex_init(&p->lock);
++	}
++
++	ret = devm_add_action(dev, q6voice_free, v);
++	if (ret)
++		return ERR_PTR(ret);
++
++	return v;
++}
++EXPORT_SYMBOL_GPL(q6voice_create);
++
++int q6voice_get_port(struct q6voice *v, enum q6voice_path_type path,
++		     bool capture)
++{
++	struct q6voice_path *p = &v->paths[path];
++
++	if (capture)
++		return p->tx_port;
++	else
++		return p->rx_port;
++}
++EXPORT_SYMBOL_GPL(q6voice_get_port);
++
++void q6voice_set_port(struct q6voice *v, enum q6voice_path_type path,
++		      bool capture, int index)
++{
++	struct q6voice_path *p = &v->paths[path];
++
++	if (capture)
++		p->tx_port = index;
++	else
++		p->rx_port = index;
++}
++EXPORT_SYMBOL_GPL(q6voice_set_port);
++
++MODULE_AUTHOR("Stephan Gerhold <stephan@gerhold.net>");
++MODULE_DESCRIPTION("Q6Voice driver");
++MODULE_LICENSE("GPL v2");
+diff --git a/sound/soc/qcom/qdsp6/q6voice.h b/sound/soc/qcom/qdsp6/q6voice.h
+new file mode 100644
+index 000000000..5b2d2dd67
+--- /dev/null
++++ b/sound/soc/qcom/qdsp6/q6voice.h
+@@ -0,0 +1,28 @@
++/* SPDX-License-Identifier: GPL-2.0 */
++#ifndef _Q6_VOICE_H
++#define _Q6_VOICE_H
++
++enum q6voice_path_type {
++	Q6VOICE_PATH_VOICE	= 0,
++	/* TODO: Q6VOICE_PATH_VOIP	= 1, */
++	/* TODO: Q6VOICE_PATH_VOLTE	= 2, */
++	/* TODO: Q6VOICE_PATH_VOICE2	= 3, */
++	/* TODO: Q6VOICE_PATH_QCHAT	= 4, */
++	/* TODO: Q6VOICE_PATH_VOWLAN	= 5, */
++	/* TODO: Q6VOICE_PATH_VOICEMMODE1	= 6, */
++	/* TODO: Q6VOICE_PATH_VOICEMMODE2	= 7, */
++	Q6VOICE_PATH_COUNT
++};
++
++struct q6voice;
++
++struct q6voice *q6voice_create(struct device *dev);
++int q6voice_start(struct q6voice *v, enum q6voice_path_type path, bool capture);
++int q6voice_stop(struct q6voice *v, enum q6voice_path_type path, bool capture);
++
++int q6voice_get_port(struct q6voice *v, enum q6voice_path_type path,
++		     bool capture);
++void q6voice_set_port(struct q6voice *v, enum q6voice_path_type path,
++		      bool capture, int index);
++
++#endif /*_Q6_VOICE_H */

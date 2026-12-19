@@ -1,0 +1,548 @@
+root {
+    module = "pipeline_specs";
+    template pipeline_spec {
+        name = "";
+        template node_spec {
+            name = "";
+            status = "";
+            streamType = "";
+            template port_spec {
+                name = "";
+                peerPortName = "";
+                peerPortNodeName = "";
+                direction = 0;
+                width = 0;
+                height = 0;
+                format = 0;
+                usage = 0x10000000000000;
+                needAllocation = 0;
+                bufferCount = 0;
+            }
+        }
+    }
+    normal_preview :: pipeline_spec {
+        name = "normal_preview";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        sink :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+    }
+    normal_snapshot :: pipeline_spec {
+        name = "normal_snapshot";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        sink :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "snapshot";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+    }
+    normal_video :: pipeline_spec {
+        name = "normal_video";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        sink :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "video";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+    }
+    normal_preview_snapshot :: pipeline_spec {
+        name = "normal_preview_snapshot";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "fork#0";
+                direction = 1;
+            }
+        }
+        fork :: node_spec {
+            name = "fork#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+            port_2 :: port_spec {
+                name = "out1";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#1";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        Codec_2 :: node_spec {
+            name = "Codec#1";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out1";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#1";
+                direction = 1;
+            }
+        }
+        sink_1 :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+        sink_2 :: node_spec {
+            name = "sink#1";
+            status = "new";
+            streamType = "snapshot";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#1";
+                direction = 0;
+            }
+        }
+    }
+    normal_preview_video :: pipeline_spec {
+        name = "normal_preview_video";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "fork#0";
+                direction = 1;
+            }
+        }
+        fork :: node_spec {
+            name = "fork#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+            port_2 :: port_spec {
+                name = "out1";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#1";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        Codec_2 :: node_spec {
+            name = "Codec#1";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out1";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#1";
+                direction = 1;
+            }
+        }
+        sink_1 :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+        sink_2 :: node_spec {
+            name = "sink#1";
+            status = "new";
+            streamType = "video";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#1";
+                direction = 0;
+            }
+        }
+    }
+    normal_preview_video_snapshot :: pipeline_spec {
+        name = "normal_preview_video_snapshot";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "fork#0";
+                direction = 1;
+            }
+        }
+        fork_1 :: node_spec {
+            name = "fork#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "fork#1";
+                direction = 1;
+            }
+            port_2 :: port_spec {
+                name = "out1";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#2";
+                direction = 1;
+            }
+        }
+        fork_2 :: node_spec {
+            name = "fork#1";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+            port_2 :: port_spec {
+                name = "out1";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#1";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "fork#1";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        Codec_2 :: node_spec {
+            name = "Codec#1";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out1";
+                peerPortNodeName = "fork#1";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#1";
+                direction = 1;
+            }
+        }
+        Codec_3 :: node_spec {
+            name = "Codec#2";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out1";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#2";
+                direction = 1;
+            }
+        }
+        sink_1 :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+        sink_2 :: node_spec {
+            name = "sink#1";
+            status = "new";
+            streamType = "video";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#1";
+                direction = 0;
+            }
+        }
+        sink_3 :: node_spec {
+            name = "sink#2";
+            status = "new";
+            streamType = "snapshot";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#2";
+                direction = 0;
+            }
+        }
+    }
+    normal_preview_preview :: pipeline_spec {
+        name = "normal_preview_preview";
+        msm_source :: node_spec {
+            name = "msm_source#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "fork#0";
+                direction = 1;
+            }
+        }
+        fork :: node_spec {
+            name = "fork#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "msm_source#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#0";
+                direction = 1;
+            }
+            port_2 :: port_spec {
+                name = "out1";
+                peerPortName = "in0";
+                peerPortNodeName = "Codec#1";
+                direction = 1;
+            }
+        }
+        Codec_1 :: node_spec {
+            name = "Codec#0";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#0";
+                direction = 1;
+            }
+        }
+        Codec_2 :: node_spec {
+            name = "Codec#1";
+            status = "new";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out1";
+                peerPortNodeName = "fork#0";
+                direction = 0;
+            }
+            port_1 :: port_spec {
+                name = "out0";
+                peerPortName = "in0";
+                peerPortNodeName = "sink#1";
+                direction = 1;
+            }
+        }
+        sink_1 :: node_spec {
+            name = "sink#0";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#0";
+                direction = 0;
+            }
+        }
+        sink_2 :: node_spec {
+            name = "sink#1";
+            status = "new";
+            streamType = "preview";
+            port_0 :: port_spec {
+                name = "in0";
+                peerPortName = "out0";
+                peerPortNodeName = "Codec#1";
+                direction = 0;
+            }
+        }
+    }
+}

@@ -1,0 +1,43 @@
+diff --git a/frameworks/bootanimation/src/boot_picture_player.cpp b/frameworks/bootanimation/src/boot_picture_player.cpp
+index 597b810d0e..ab1002ee39 100644
+--- a/frameworks/bootanimation/src/boot_picture_player.cpp
++++ b/frameworks/bootanimation/src/boot_picture_player.cpp
+@@ -191,16 +191,31 @@ bool BootPicturePlayer::OnDraw(Rosen::Drawing::CoreCanvas* canvas, int32_t curNo
+     std::shared_ptr<Rosen::Drawing::Image> image = imgstruct->imageData;
+ 
+     ROSEN_TRACE_BEGIN(HITRACE_TAG_GRAPHIC_AGP, "BootAnimation::OnDraw in drawRect");
+-    Rosen::Drawing::Brush brush;
+-    brush.SetColor(Rosen::Drawing::Color::COLOR_BLACK);
+-    Rosen::Drawing::Rect bgRect(0.0, 0.0, windowWidth_, windowHeight_);
+-    canvas->AttachBrush(brush);
+-    canvas->DrawRect(bgRect);
+-    canvas->DetachBrush();
++    auto drawBlackRect = [canvas](double left, double top, double right, double bottom) {
++        if (right <= left || bottom <= top) {
++            return;
++        }
++        Rosen::Drawing::Brush brush;
++        brush.SetColor(Rosen::Drawing::Color::COLOR_BLACK);
++        Rosen::Drawing::Rect bgRect(left, top, right, bottom);
++        canvas->AttachBrush(brush);
++        canvas->DrawRect(bgRect);
++        canvas->DetachBrush();
++    };
++    const double width = static_cast<double>(windowWidth_);
++    const double height = static_cast<double>(windowHeight_);
++    const double imageRight = static_cast<double>(pointX_ + realWidth_);
++    const double imageBottom = static_cast<double>(pointY_ + realHeight_);
++    // Clear only the area outside the opaque image rect to avoid overdrawing
++    // the full 720x1280 surface every frame during boot.
++    drawBlackRect(0.0, 0.0, width, pointY_);
++    drawBlackRect(0.0, imageBottom, width, height);
++    drawBlackRect(0.0, pointY_, pointX_, imageBottom);
++    drawBlackRect(imageRight, pointY_, width, imageBottom);
+     ROSEN_TRACE_END(HITRACE_TAG_GRAPHIC_AGP);
+     ROSEN_TRACE_BEGIN(HITRACE_TAG_GRAPHIC_AGP, "BootAnimation::OnDraw in drawImageRect");
+     Rosen::Drawing::Rect rect(pointX_, pointY_, pointX_ + realWidth_, pointY_ + realHeight_);
+-    Rosen::Drawing::SamplingOptions samplingOptions;
++    Rosen::Drawing::SamplingOptions samplingOptions(Rosen::Drawing::FilterMode::LINEAR);
+     canvas->DrawImageRect(*image, rect, samplingOptions);
+     imageVector_[curNo].reset();
+     ROSEN_TRACE_END(HITRACE_TAG_GRAPHIC_AGP);

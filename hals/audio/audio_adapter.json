@@ -1,0 +1,32 @@
+{
+    "adapterNum": 2,
+    "adapters": [
+        {
+            "name": "primary",
+            "portnum": 2,
+            "port": [
+                {
+                    "dir": "PORT_OUT",
+                    "id": 0,
+                    "name": "AOP"
+                },
+                {
+                    "dir": "PORT_IN",
+                    "id": 0,
+                    "name": "AIP"
+                }
+            ]
+        },
+        {
+            "name": "a2dp",
+            "portnum": 1,
+            "port": [
+                {
+                    "dir": "PORT_OUT",
+                    "id": 31,
+                    "name": "AOP"
+                }
+            ]
+        }
+    ]
+}
