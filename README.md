@@ -11,6 +11,21 @@ OpenHarmony 7（`OpenHarmony_MobileOS_7.0.2`，standard，arm64）上的产品�
 vendor/lenovo/wt86528
 ```
 
+## 刷机前置：使用 TWRP 创建 vendor 分区
+
+wt86528 原厂分区表中没有独立的 `vendor` 分区，**需使用 TWRP 卡刷
+`add-Vendor-For-wt86528.zip`，从 `userdata` 分区分割出空间用来创建 `vendor` 分区**：
+
+1. 将本仓库中的 `add-Vendor-For-wt86528.zip` 复制到手机存储或外部 SD 卡。
+2. 进入 TWRP，先手动解除挂载 `data` 分区，否则分区脚本会失败。
+3. 使用 TWRP 卡刷 `add-Vendor-For-wt86528.zip`，脚本会调整 `mmcblk0` 分区表，
+   缩小/重建 `userdata`（p31）并创建 `vendor` 分区（p32）。
+4. 刷入完成后重启 TWRP，再格式化 `data` 和 `vendor` 两个分区。
+5. 完成后即可继续刷入 OpenHarmony 的 `boot_ohos.img`、`system.img`、`vendor.img`
+   等镜像。
+
+> 注意：调整分区和格式化操作会清空 `userdata` 原有数据，请提前备份。
+
 ## 仓库内容
 
 - `config.json`、`product.gni`、`ohos.build`、`subsystem_config_overlay.json`：
@@ -30,6 +45,8 @@ vendor/lenovo/wt86528
 - `prebuilts/`：产品预置库/二进制
 - `patchs/`：对 OpenHarmony 官方源码及内核的补丁归档，含中文说明
   `patchs/README.md`
+- `add-Vendor-For-wt86528.zip`：TWRP 卡刷分区调整包，从 `userdata` 分区分割空间
+  创建 `vendor` 分区
 
 ## 在完整 OpenHarmony 源码树中使用
 
